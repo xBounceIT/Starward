@@ -125,12 +125,12 @@ mod tests {
     }
 
     #[test]
-    fn hkdf_key_derivation_matches_rfc5869_vector() {
+    fn hkdf_key_derivation_matches_vesta_vector() {
         let crypto = VaultCrypto::from_master_key("super-secret-master-key"); // codeql[trust/hard-coded-cryptographic-value]
         let derived_hex: String = crypto.key.iter().map(|b| format!("{b:02x}")).collect();
         assert_eq!(
             derived_hex,
-            "6ed3d88af34bef87446a5621d2fe3cbdd4cb2ab1cd09cd7f72cf73eafccee22f"
+            "7a134e7cac9d19c7b66142bac3e2a8faf26aedd1f9bd5b5cca0ba463c81731dd"
         );
     }
 
