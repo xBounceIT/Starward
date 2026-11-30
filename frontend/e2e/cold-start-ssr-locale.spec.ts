@@ -4,7 +4,7 @@ import { spawn, type ChildProcess } from 'node:child_process'
 
 import { once } from 'node:events'
 
-import { createServer } from 'node:net'
+import { localPort } from '../scripts/test-support.mjs'
 
 // Regression test for the cold-start concurrent SSR locale bug: a fresh
 // production server must render each of the first concurrent /login requests
@@ -15,28 +15,15 @@ import { createServer } from 'node:net'
 // health-check URL and may be warm). Raw fetch is used to inspect the SSR'd
 // HTML before any client-side rendering.
 
-/** Grab an ephemeral free port and release it before the child binds it. */
-async function getFreePort(): Promise<number> {
-  const srv = createServer()
-  await new Promise<void>((resolve, reject) => {
-    srv.once('error', reject)
-    srv.listen(0, '127.0.0.1', () => resolve())
-  })
-  const address = srv.address()
-  if (!address || typeof address === 'string') {
-    throw new Error('could not allocate a free port')
-  }
-  const { port } = address
-  await new Promise<void>((resolve) => srv.close(() => resolve()))
-  return port
-}
-
-async function waitForHealth(base: string, timeoutMs = 30_000): Promise<void> {
+async function waitForHealth(server: ChildProcess, base: string, timeoutMs = 30_000): Promise<void> {
   const deadline = Date.now() + timeoutMs
   let lastErr: unknown = null
   while (Date.now() < deadline) {
+    if (server.exitCode !== null || server.signalCode !== null) {
+      throw new Error('Cold SSR process exited before it was ready')
+    }
     try {
-      const res = await fetch(`${base}/api/health`)
+      const res = await fetch(`${base}/api/health`, { signal: AbortSignal.timeout(1_000) })
       if (res.ok) return
       lastErr = new Error(`health returned ${res.status}`)
     } catch (err) {
@@ -49,23 +36,14 @@ async function waitForHealth(base: string, timeoutMs = 30_000): Promise<void> {
 
 async function stopServer(server: ChildProcess): Promise<void> {
   if (server.exitCode !== null || server.signalCode !== null) return
+  const exited = once(server, 'exit')
   server.kill('SIGTERM')
-  await Promise.race([
-    once(server, 'exit'),
-    new Promise((r) => setTimeout(r, 5_000)),
-  ])
-  if (server.exitCode === null && server.signalCode === null) {
-    server.kill('SIGKILL')
-  }
+  const timer = setTimeout(() => server.kill('SIGKILL'), 2_000)
+  try { await exited } finally { clearTimeout(timer) }
 }
 
 test('cold-start: concurrent /login requests each render in their own locale', async () => {
-  test.skip(
-    !process.env.DATABASE_URL,
-    'DATABASE_URL not set; the SSR login page needs a reachable auth database',
-  )
-
-  const port = await getFreePort()
+  const port = await localPort()
   const base = `http://127.0.0.1:${port}`
 
   const server = spawn('node', ['server.mjs'], {
@@ -74,17 +52,13 @@ test('cold-start: concurrent /login requests each render in their own locale', a
       ...process.env,
       HOST: '127.0.0.1',
       PORT: String(port),
-      STARWARD_DEV_MODE: 'true',
-      DATABASE_URL: process.env.DATABASE_URL!,
-      AUTH_DATABASE_URL: process.env.DATABASE_URL!,
+      BETTER_AUTH_URL: base,
     },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    stdio: ['ignore', 'ignore', 'inherit'],
   })
-  server.stdout?.on('data', () => {})
-  server.stderr?.on('data', (d) => process.stderr.write(d))
 
   try {
-    await waitForHealth(base)
+    await waitForHealth(server, base)
 
     // 12 concurrent requests, alternating it-IT and en-US, sent before any
     // other /login request has warmed the server.

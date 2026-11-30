@@ -1,61 +1,32 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './browser-fixture'
 
-declare global {
-  interface Window {
-    __STARWARD_SERVER_LANGUAGE__?: string
-  }
-}
+const languages = [
+  { locale: 'it-IT', lang: 'it', title: 'Accedi al tuo Vault', register: 'Registrati', fullName: 'Nome completo', login: 'Accedi' },
+  { locale: 'en-US', lang: 'en', title: 'Sign in to your Vault', register: 'Register', fullName: 'Full name', login: 'Sign in' },
+]
 
-// Regressione per l'issue "Italian login page has a React hydration mismatch":
-// in una sessione fresh it-IT il server deve renderizzare la pagina in
-// italiano (Accept-Language) e il primo render client deve usare la stessa
-// lingua serializzata nello stream (window.__STARWARD_SERVER_LANGUAGE__),
-// cosi' React non emette l'errore #418 (hydration mismatch).
-async function collectConsoleErrors(page: import('@playwright/test').Page) {
-  const errors: string[] = []
-  page.on('console', (msg) => {
-    if (msg.type() === 'error') errors.push(msg.text())
+for (const language of languages) {
+  test.describe(language.locale, () => {
+    test.use({ locale: language.locale })
+    test('renders and hydrates both authentication forms in the same locale', async ({ page }) => {
+      const hydrationErrors: string[] = []
+      const capture = (message: string) => {
+        if (/hydrat|react error #418|#418/i.test(message)) hydrationErrors.push(message)
+      }
+      page.on('console', (message) => { if (message.type() === 'error') capture(message.text()) })
+      page.on('pageerror', (error) => capture(error.message))
+
+      await page.goto('/login', { waitUntil: 'domcontentloaded' })
+      await expect(page.getByText(language.title, { exact: true })).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('lang', language.lang)
+
+      // Visible tab/form state proves the SSR page is interactive after hydration.
+      await page.getByRole('tab', { name: language.register, exact: true }).click()
+      await expect(page.getByLabel(language.fullName, { exact: true })).toBeVisible()
+      await page.getByRole('tab', { name: language.login, exact: true }).click()
+      await expect(page.getByRole('button', { name: language.login, exact: true })).toBeVisible()
+      await expect(page.locator('html')).toHaveAttribute('lang', language.lang)
+      expect(hydrationErrors).toEqual([])
+    })
   })
-  page.on('pageerror', (err) => errors.push(String(err)))
-  return errors
 }
-
-function hydrationErrors(errors: string[]): string[] {
-  return errors.filter((e) => /hydrat|react error #418|#418/i.test(e))
-}
-
-test('fresh it-IT session renders the login page in Italian without hydration errors', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'it-IT' })
-  const page = await context.newPage()
-  const errors = await collectConsoleErrors(page)
-
-  await page.goto('/login', { waitUntil: 'networkidle' })
-
-  await expect(
-    page.getByText('Accedi al tuo Vault'),
-  ).toBeVisible()
-  expect(await page.locator('html').getAttribute('lang')).toBe('it')
-  // La lingua del server serializzata nello stream deve essere it
-  expect(await page.evaluate(() => window.__STARWARD_SERVER_LANGUAGE__)).toBe('it')
-  // Nessun errore di hydration di React (#418)
-  expect(hydrationErrors(errors)).toEqual([])
-
-  await context.close()
-})
-
-test('fresh en-US session renders the login page in English without hydration errors', async ({ browser }) => {
-  const context = await browser.newContext({ locale: 'en-US' })
-  const page = await context.newPage()
-  const errors = await collectConsoleErrors(page)
-
-  await page.goto('/login', { waitUntil: 'networkidle' })
-
-  await expect(
-    page.getByText('Sign in to your Vault'),
-  ).toBeVisible()
-  expect(await page.locator('html').getAttribute('lang')).toBe('en')
-  expect(await page.evaluate(() => window.__STARWARD_SERVER_LANGUAGE__)).toBe('en')
-  expect(hydrationErrors(errors)).toEqual([])
-
-  await context.close()
-})

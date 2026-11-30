@@ -438,12 +438,15 @@ mod tests {
         assert_eq!(by_email.role, "viewer");
     }
 
+    fn postgres_test_url() -> String {
+        std::env::var("TEST_DATABASE_URL")
+            .expect("PostgreSQL integration tests need an isolated DB; use pnpm test:stack")
+    }
+
     #[tokio::test]
+    #[ignore = "requires isolated PostgreSQL; use pnpm test:stack"]
     async fn shared_folder_workflow_and_permissions_postgres() {
-        let Ok(database_url) = std::env::var("TEST_DATABASE_URL") else {
-            eprintln!("Skipping PostgreSQL integration test: TEST_DATABASE_URL not set");
-            return;
-        };
+        let database_url = postgres_test_url();
 
         let suffix = Uuid::new_v4().simple().to_string();
         let alice_id = format!("test-alice-{suffix}");
@@ -1543,11 +1546,9 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "requires isolated PostgreSQL; use pnpm test:stack"]
     async fn service_accounts_workflow_and_scoping_postgres() {
-        let Ok(database_url) = std::env::var("TEST_DATABASE_URL") else {
-            eprintln!("Skipping PostgreSQL service account integration test: TEST_DATABASE_URL not set");
-            return;
-        };
+        let database_url = postgres_test_url();
 
         let suffix = Uuid::new_v4().simple().to_string();
         let admin_id = format!("test-sa-admin-{suffix}");
@@ -2139,11 +2140,9 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "requires isolated PostgreSQL; use pnpm test:stack"]
     async fn vault_import_workflow_and_permissions_postgres() {
-        let Ok(database_url) = std::env::var("TEST_DATABASE_URL") else {
-            eprintln!("Skipping PostgreSQL integration test: TEST_DATABASE_URL not set");
-            return;
-        };
+        let database_url = postgres_test_url();
 
         let suffix = Uuid::new_v4().simple().to_string();
         let owner_id = format!("test-imp-owner-{suffix}");
@@ -2536,11 +2535,9 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "requires isolated PostgreSQL; use pnpm test:stack"]
     async fn mcp_server_and_keys_workflow_postgres() {
-        let Ok(database_url) = std::env::var("TEST_DATABASE_URL") else {
-            eprintln!("Skipping PostgreSQL integration test: TEST_DATABASE_URL not set");
-            return;
-        };
+        let database_url = postgres_test_url();
 
         let suffix = Uuid::new_v4().simple().to_string();
         let alice_id = format!("test-mcp-alice-{suffix}");
@@ -3437,13 +3434,11 @@ mod tests {
     }
 
     #[tokio::test]
+    #[ignore = "requires isolated PostgreSQL; use pnpm test:stack"]
     async fn service_account_ip_allowlist_postgres() {
         use axum::extract::ConnectInfo;
 
-        let Ok(database_url) = std::env::var("TEST_DATABASE_URL") else {
-            eprintln!("Skipping PostgreSQL IP allowlist integration test: TEST_DATABASE_URL not set");
-            return;
-        };
+        let database_url = postgres_test_url();
 
         let suffix = Uuid::new_v4().simple().to_string();
         let admin_id = format!("test-ip-admin-{suffix}");

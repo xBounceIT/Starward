@@ -167,6 +167,22 @@ Al primo accesso Better Auth crea automaticamente le proprie tabelle (`user`, `s
 
 Apri [http://localhost:3000](http://localhost:3000) per accedere al vault.
 
+### Test (senza dati o credenziali reali)
+
+- **Rapidi, senza database:** `cd backend && cargo test --locked`. I cinque scenari PostgreSQL vengono indicati come ignorati, non come passati.
+- **Stack completo:** con una istanza PostgreSQL locale usa e getta, installa Chromium e avvia dal frontend:
+
+  ```bash
+  cd frontend
+  pnpm install --frozen-lockfile
+  pnpm exec playwright install chromium
+  STARWARD_TEST_POSTGRES_URL=postgres://starward:starward@127.0.0.1:5432/postgres pnpm test:stack
+  ```
+
+  L'utente PostgreSQL deve poter creare database. Il runner accetta solo loopback, crea database separati per auth, vault e test Rust, usa chiavi effimere e rimuove i database creati a fine prova. Non puntarlo al database di produzione. Per eseguire solo le prove browser, usa `pnpm test:e2e` con la stessa variabile; genera comunque un nuovo build SSR.
+
+La CI esegue typecheck e stack completo sulle PR e su `main`. Le prove browser coprono le lingue della pagina di accesso anche a freddo, la registrazione locale, il caricamento del vault tramite sessione e proxy reali, la persistenza di una credenziale sintetica e l'isolamento tra utenti. Non contattano un IdP esterno.
+
 ## Configurazione SSO (Better Auth)
 
 Per attivare il login SSO in `frontend/.env`:
