@@ -115,17 +115,18 @@ function LoginPage() {
   return (
     <main className="vesta-login">
       <div className="vesta-login-panel flex w-full max-w-sm flex-col gap-4">
-        <div className="vesta-login-wordmark flex items-center gap-2.5 self-center rounded-full px-3 py-1.5">
-          <div className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+        <div className="vesta-login-wordmark flex items-center gap-3 self-start rounded-md ml-3.5 px-2.5 py-1.5">
+          <div className="flex size-7 items-center justify-center rounded-sm border border-[#c89f77]/70 text-[#e1bc96] sync-security:border-primary/70 sync-security:text-primary">
             <ShieldCheck className="size-4" aria-hidden="true" />
           </div>
-          <span className="font-sans text-lg font-semibold">{t('login.vesta')}</span>
+          <span className="font-sans text-base font-semibold uppercase tracking-[0.15em]">{t('login.vesta')}</span>
         </div>
 
-        <Card className="border-t-2 border-t-primary/60 shadow-xl">
-          <CardHeader className="text-center">
-            <CardTitle className="text-lg">
-              {t('login.accedi-al-tuo-vault')}</CardTitle>
+        <Card className="vesta-login-card rounded-lg border-t-2 border-t-primary/75">
+          <CardHeader>
+            <CardTitle>
+              <h1 className="text-xl font-semibold">{t('login.accedi-al-tuo-vault')}</h1>
+            </CardTitle>
             <CardDescription>
               {ssoProviders.length > 0
                 ? t('login.accedi-con-le-tue-credenziali-o-tramite-sso')
@@ -169,7 +170,7 @@ function LoginPage() {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="vesta-login-submit w-full" disabled={loading}>
                     {loading ? t('login.accesso-in-corso') : t('login.accedi')}
                   </Button>
                 </form>
@@ -214,7 +215,7 @@ function LoginPage() {
                       required
                     />
                   </div>
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="vesta-login-submit w-full" disabled={loading}>
                     {loading ? t('login.creazione-account') : t('login.crea-account')}
                   </Button>
                 </form>
