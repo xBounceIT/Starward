@@ -192,7 +192,7 @@ export function VaultDialog({
                       className={cn(
                         'flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-xs font-medium transition-colors',
                         ownerType === 'personal'
-                          ? 'border-primary bg-accent text-accent-foreground'
+                          ? 'border-brand-ink bg-accent text-accent-foreground'
                           : 'text-muted-foreground hover:bg-muted',
                       )}
                     >
@@ -208,7 +208,7 @@ export function VaultDialog({
                       className={cn(
                         'flex cursor-pointer items-center justify-center gap-2 rounded-md border px-3 py-2 text-xs font-medium transition-colors',
                         ownerType === 'group'
-                          ? 'border-primary bg-accent text-accent-foreground'
+                          ? 'border-brand-ink bg-accent text-accent-foreground'
                           : 'text-muted-foreground hover:bg-muted',
                       )}
                     >

@@ -124,7 +124,7 @@ export function GroupDialog({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Users className="size-5 text-primary" />
+            <Users className="size-5 text-brand-ink" />
             {editingGroup ? t('group-dialog.modifica-gruppo') : t('group-dialog.nuovo-gruppo')}
           </DialogTitle>
           <DialogDescription>
