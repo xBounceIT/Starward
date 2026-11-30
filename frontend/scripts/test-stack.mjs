@@ -28,6 +28,8 @@ async function disposableDatabase(kind) {
   databases.push(name)
   const url = new URL(adminUrl)
   url.pathname = `/${name}`
+  url.search = ''
+  url.hash = ''
   return url.href
 }
 
@@ -83,7 +85,7 @@ try {
   })
   if (withBackend) {
     const testDatabase = await disposableDatabase('rust')
-    await run('cargo', ['test', '--locked', '--manifest-path', manifest, '--', '--include-ignored', '--test-threads=1'], {
+    await run('cargo', ['test', '--locked', '--manifest-path', manifest, '--', '--include-ignored'], {
       ...env, TEST_DATABASE_URL: testDatabase,
     })
   }

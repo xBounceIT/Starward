@@ -179,7 +179,7 @@ Apri [http://localhost:3000](http://localhost:3000) per accedere al vault.
   STARWARD_TEST_POSTGRES_URL=postgres://starward:starward@127.0.0.1:5432/postgres pnpm test:stack
   ```
 
-  L'utente PostgreSQL deve poter creare database. Il runner accetta solo loopback, crea database separati per auth, vault e test Rust, usa chiavi effimere e rimuove i database creati a fine prova. Non puntarlo al database di produzione. Per eseguire solo le prove browser, usa `pnpm test:e2e` con la stessa variabile; genera comunque un nuovo build SSR.
+  L'utente PostgreSQL deve poter creare database. Il runner accetta solo loopback, crea database separati per auth, vault e test Rust (con uno schema per caso), usa chiavi effimere e rimuove i database creati a fine prova. Non puntarlo al database di produzione. Per eseguire solo le prove browser, usa `pnpm test:e2e` con la stessa variabile; genera comunque un nuovo build SSR.
 
 La CI esegue typecheck e stack completo sulle PR e su `main`. Le prove browser coprono le lingue della pagina di accesso anche a freddo, la registrazione locale, il caricamento del vault tramite sessione e proxy reali, la persistenza di una credenziale sintetica e l'isolamento tra utenti. Non contattano un IdP esterno.
 
