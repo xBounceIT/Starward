@@ -460,3 +460,11 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+.vesta-login [data-slot="tabs-trigger"][data-state="inactive"] {
+  color: var(--muted-foreground);
+}
+
+.vesta-login [data-slot="tabs-trigger"][data-state="inactive"]:hover {
+  color: var(--foreground);
+}
