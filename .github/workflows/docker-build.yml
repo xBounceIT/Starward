@@ -1,0 +1,108 @@
+name: Docker build and cache
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/docker-build.yml'
+      - '.github/workflows/release.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'docker-compose.yml'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/docker-build.yml'
+      - '.github/workflows/release.yml'
+      - 'backend/**'
+      - 'frontend/**'
+      - 'docker-compose.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_VERSION: 9.9.0-cache-smoke
+      COMPOSE_PROJECT_NAME: starward-docker-cache
+      POSTGRES_PORT: 25432
+      BACKEND_PORT: 28080
+      FRONTEND_PORT: 23000
+      BETTER_AUTH_URL: http://127.0.0.1:23000
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@v3
+        id: buildx
+      # Only the default branch seeds the release scopes. PR builds do not
+      # consume or export shared caches, and all smoke images stay on the runner.
+      - name: Build backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          tags: starward-docker-cache-backend
+          load: true
+          build-args: APP_VERSION=${{ env.APP_VERSION }}
+          cache-from: ${{ github.event_name == 'push' && 'type=gha,scope=backend' || '' }}
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=backend' || '' }}
+      - name: Build frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          tags: starward-docker-cache-frontend
+          load: true
+          build-args: APP_VERSION=${{ env.APP_VERSION }}
+          cache-from: ${{ github.event_name == 'push' && 'type=gha,scope=frontend' || '' }}
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=frontend' || '' }}
+      - name: Smoke test the Compose stack
+        run: |
+          docker compose up --detach --no-build --wait --wait-timeout 90
+          curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/health" |
+            jq -e --arg version "$APP_VERSION" '.status == "ok" and .service == "starward-backend" and .version == $version and .database == "postgresql"'
+          curl -fsS "http://127.0.0.1:$FRONTEND_PORT/api/health" |
+            jq -e --arg version "$APP_VERSION" '.status == "ok" and .service == "starward-frontend" and .version == $version'
+          curl -fsS "http://127.0.0.1:$FRONTEND_PORT/login" -o "$RUNNER_TEMP/starward-login.html"
+          grep -q 'type="password"' "$RUNNER_TEMP/starward-login.html"
+      - name: Verify only changed application code rebuilds
+        if: github.event_name == 'pull_request'
+        env:
+          BUILDER: ${{ steps.buildx.outputs.name }}
+        run: |
+          assert_cached() {
+            local log="$1" step="$2"
+            awk -v step="$step" 'index($0, step) { ids[$1] = 1 } $2 == "CACHED" && ($1 in ids) { found = 1 } END { exit !found }' "$log"
+          }
+
+          sed -i 's/"starward-backend"/"starward-backend-source-edit"/' backend/src/routes/health.rs
+          docker buildx build --builder "$BUILDER" --progress=plain --load \
+            --build-arg "APP_VERSION=$APP_VERSION" -t starward-docker-cache-backend ./backend 2>&1 |
+            tee "$RUNNER_TEMP/starward-backend-build.log"
+          assert_cached "$RUNNER_TEMP/starward-backend-build.log" 'RUN mkdir -p src'
+
+          sed -i "s/'starward-frontend'/'starward-frontend-source-edit'/" frontend/src/routes/api/health.ts
+          docker buildx build --builder "$BUILDER" --progress=plain --load \
+            --build-arg "APP_VERSION=$APP_VERSION" -t starward-docker-cache-frontend ./frontend 2>&1 |
+            tee "$RUNNER_TEMP/starward-frontend-build.log"
+          assert_cached "$RUNNER_TEMP/starward-frontend-build.log" 'RUN pnpm install --frozen-lockfile'
+          assert_cached "$RUNNER_TEMP/starward-frontend-build.log" 'RUN pnpm prune --prod'
+
+          docker compose up --detach --no-build --force-recreate --wait --wait-timeout 90 backend frontend
+          curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/health" |
+            jq -e '.service == "starward-backend-source-edit"'
+          curl -fsS "http://127.0.0.1:$FRONTEND_PORT/api/health" |
+            jq -e '.service == "starward-frontend-source-edit"'
+      - name: Compose logs and cleanup
+        if: always()
+        run: |
+          docker compose logs
+          docker compose down --volumes

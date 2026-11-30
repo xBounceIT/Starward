@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
-FROM rust:1-bookworm AS builder
+FROM rust:1-bookworm AS dependencies
 WORKDIR /app
 
-# Cache Rust dependencies in a separate layer
+# Keep compiled crates and the locked registry sources in an exportable layer.
 COPY Cargo.toml Cargo.lock ./
 RUN mkdir -p src \
     && echo "fn main() {}" > src/main.rs \
@@ -11,11 +11,10 @@ RUN mkdir -p src \
     && cargo clean --release --locked -p starward-backend \
     && rm -rf src
 
-# Build the real application binary
-ARG APP_VERSION=0.0.0-dev
-ENV APP_VERSION=${APP_VERSION}
+FROM dependencies AS builder
 COPY build.rs ./build.rs
 COPY src ./src
+ARG APP_VERSION=0.0.0-dev
 RUN touch build.rs src/main.rs \
     && cargo build --release --locked
 
@@ -25,10 +24,10 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && useradd --system --uid 10001 --create-home starward
 
-ARG APP_VERSION=0.0.0-dev
-
 WORKDIR /app
-COPY --from=builder /app/target/release/starward-backend /usr/local/bin/starward-backend
+COPY --link --from=builder /app/target/release/starward-backend /usr/local/bin/starward-backend
+
+ARG APP_VERSION=0.0.0-dev
 
 ENV HOST=0.0.0.0
 ENV PORT=8080
