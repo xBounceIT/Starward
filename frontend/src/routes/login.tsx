@@ -120,7 +120,7 @@ function LoginPage() {
             <ShieldCheck className="size-4.5" />
           </div>
           <span className="font-sans text-lg font-semibold tracking-normal">
-            {t('login.starward')}</span>
+            {t('login.vesta')}</span>
         </div>
 
         <Card className="sync-security:border-white/20 border-t-2 sync-security:border-t-[#ff9c00]">

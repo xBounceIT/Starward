@@ -144,12 +144,12 @@ function getMcpSnippet(
 ): string {
   switch (client) {
     case 'claude-code':
-      return `claude mcp add --transport http starward "${endpoint}" --header "Authorization: Bearer ${token}"`
+      return `claude mcp add --transport http vesta "${endpoint}" --header "Authorization: Bearer ${token}"`
     case 'vscode':
       return JSON.stringify(
         {
           servers: {
-            starward: {
+            vesta: {
               type: 'http',
               url: endpoint,
               headers: {
@@ -166,7 +166,7 @@ function getMcpSnippet(
       return JSON.stringify(
         {
           mcpServers: {
-            starward: {
+            vesta: {
               type: 'http',
               url: endpoint,
               headers: {
@@ -843,11 +843,11 @@ export function UserSettingsDialog({
     typeof window !== 'undefined'
       ? window.location.origin
       : 'http://localhost:3000'
-  const sampleKey = newlyCreatedKey?.secret_key ?? 'sw_live_la_tua_api_key'
+  const sampleKey = newlyCreatedKey?.secret_key ?? 've_live_la_tua_api_key'
   const curlExample = `curl -s -H "Authorization: Bearer ${sampleKey}" "${apiOrigin}/api/v1/credentials"`
   const mcpEndpoint = `${apiOrigin}/api/mcp`
   const sampleMcpKey =
-    newlyCreatedMcpKey?.secret_key ?? 'sw_mcp_la_tua_chiave_mcp'
+    newlyCreatedMcpKey?.secret_key ?? 've_mcp_la_tua_chiave_mcp'
   const mcpConfigSnippet = getMcpSnippet(
     mcpSnippetClient,
     mcpEndpoint,
@@ -1006,7 +1006,7 @@ export function UserSettingsDialog({
                       <Lock className="size-4 text-primary" />
                       {t('user-settings-dialog.cambio-password')}</h3>
                     <p className="mt-0.5 text-xs text-muted-foreground">
-                      {t('user-settings-dialog.aggiorna-la-password-del-tuo-account-locale-star')}</p>
+                      {t('user-settings-dialog.aggiorna-la-password-del-tuo-account-locale-vesta')}</p>
                   </div>
 
                   <div className="space-y-1.5">
@@ -1601,7 +1601,7 @@ export function UserSettingsDialog({
                     <code className="font-mono">/api/v1/credentials</code>{' '}
                     {t('user-settings-dialog.passando-l-header')}{' '}
                     <code className="font-mono">
-                      {t('user-settings-dialog.authorization-bearer-sw-live')}</code>{' '}
+                      {t('user-settings-dialog.authorization-bearer-ve-live')}</code>{' '}
                     {t('user-settings-dialog.oppure')} <code className="font-mono">X-API-Key</code>:
                   </p>
                   <pre className="overflow-x-auto rounded-lg border bg-background p-2.5 font-mono text-[11px] leading-relaxed">
@@ -1760,7 +1760,7 @@ export function UserSettingsDialog({
                       <p className="mt-2 text-sm font-medium">
                         {t('user-settings-dialog.nessuna-chiave-mcp-attiva')}</p>
                       <p className="mt-0.5 text-xs text-muted-foreground">
-                        {t('user-settings-dialog.genera-una-chiave-mcp-dedicata-sw-mcp-per-colleg')}</p>
+                        {t('user-settings-dialog.genera-una-chiave-mcp-dedicata-ve-mcp-per-colleg')}</p>
                     </div>
                   ) : (
                     <div className="space-y-2">
@@ -1863,8 +1863,8 @@ export function UserSettingsDialog({
 
                   <p className="text-[11px] leading-relaxed text-muted-foreground">
                     <strong className="text-foreground">{t('user-settings-dialog.isolamento-sicurezza')}</strong>{' '}
-                    {t('user-settings-dialog.le-chiavi-mcp')}<code className="font-mono">sw_mcp_...</code>{t('user-settings-dialog.funzionano-solo-su')} <code className="font-mono">/api/mcp</code>{' '}
-                    {t('user-settings-dialog.le-chiavi-rest')} <code className="font-mono">sw_live_...</code>{' '}
+                    {t('user-settings-dialog.le-chiavi-mcp')}<code className="font-mono">ve_mcp_...</code>{t('user-settings-dialog.funzionano-solo-su')} <code className="font-mono">/api/mcp</code>{' '}
+                    {t('user-settings-dialog.le-chiavi-rest')} <code className="font-mono">ve_live_...</code>{' '}
                     {t('user-settings-dialog.vengono-rifiutate-liste-e-risorse-espongono-solo')}{' '}
                     <code className="font-mono">get_credential</code> {t('user-settings-dialog.con-registrazione-nell-audit-log')}</p>
                 </div>

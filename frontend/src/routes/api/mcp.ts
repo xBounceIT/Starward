@@ -16,7 +16,7 @@ const FORWARDED_REQUEST_HEADERS = [
   'access-control-request-method',
   'access-control-request-headers',
   // Client IP chain, used by the backend for Service Account IP allowlists
-  // (trusted only when STARWARD_TRUST_PROXY_HEADERS=true on the backend).
+  // (trusted only when VESTA_TRUST_PROXY_HEADERS=true on the backend).
   'x-forwarded-for',
   'x-real-ip',
 ] as const

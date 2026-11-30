@@ -8,10 +8,10 @@ const RUST_BACKEND_URL =
   process.env.RUST_BACKEND_URL || 'http://127.0.0.1:8080'
 
 // Shared HS256 secret with the Rust backend: required in production, dev
-// default allowed only when STARWARD_DEV_MODE=true.
-const STARWARD_AUTH_SECRET = requireProdEnv(
-  'STARWARD_AUTH_SECRET',
-  'dev-starward-auth-secret-change-in-production-32chars',
+// default allowed only when VESTA_DEV_MODE=true.
+const VESTA_AUTH_SECRET = requireProdEnv(
+  'VESTA_AUTH_SECRET',
+  'dev-vesta-auth-secret-change-in-production-32chars',
 )
 
 function extractIncomingApiKey(request: Request): string | null {
@@ -22,7 +22,7 @@ function extractIncomingApiKey(request: Request): string | null {
 
   const authHeader = request.headers.get('authorization')?.trim()
   if (authHeader) {
-    const match = authHeader.match(/^Bearer\s+(sw_\S+)$/i)
+    const match = authHeader.match(/^Bearer\s+(ve_\S+)$/i)
     if (match?.[1]) {
       return match[1]
     }
@@ -58,7 +58,7 @@ async function resolveUpstreamAuthHeader(
     )
   }
 
-  const secretKey = new TextEncoder().encode(STARWARD_AUTH_SECRET)
+  const secretKey = new TextEncoder().encode(VESTA_AUTH_SECRET)
   const token = await new SignJWT({
     sub: session.user.id,
     email: session.user.email,
@@ -95,7 +95,7 @@ async function proxyToRust(request: Request, splat: string) {
 
   // Forward the client IP chain so the Rust backend can enforce Service
   // Account IP allowlists. The backend only trusts these headers when
-  // STARWARD_TRUST_PROXY_HEADERS=true (i.e. when this frontend is itself
+  // VESTA_TRUST_PROXY_HEADERS=true (i.e. when this frontend is itself
   // reachable only through a proxy that overwrites them).
   for (const name of ['x-forwarded-for', 'x-real-ip'] as const) {
     const value = request.headers.get(name)

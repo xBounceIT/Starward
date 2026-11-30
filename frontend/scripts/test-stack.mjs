@@ -10,11 +10,11 @@ const args = process.argv.slice(2)
 const withBackend = args[0] === '--with-backend'
 if (withBackend) args.shift()
 
-const rawUrl = process.env.STARWARD_TEST_POSTGRES_URL
-if (!rawUrl) throw new Error('Set STARWARD_TEST_POSTGRES_URL to a disposable local PostgreSQL server with database creation privileges.')
+const rawUrl = process.env.VESTA_TEST_POSTGRES_URL
+if (!rawUrl) throw new Error('Set VESTA_TEST_POSTGRES_URL to a disposable local PostgreSQL server with database creation privileges.')
 const adminUrl = new URL(rawUrl)
 if (!['postgres:', 'postgresql:'].includes(adminUrl.protocol) || !['127.0.0.1', '[::1]', 'localhost'].includes(adminUrl.hostname)) {
-  throw new Error('Only a loopback STARWARD_TEST_POSTGRES_URL is allowed.')
+  throw new Error('Only a loopback VESTA_TEST_POSTGRES_URL is allowed.')
 }
 
 const suffix = randomBytes(8).toString('hex')
@@ -23,7 +23,7 @@ const admin = new pg.Client({ connectionString: adminUrl.href, connectionTimeout
 await admin.connect()
 
 async function disposableDatabase(kind) {
-  const name = `starward_test_${kind}_${suffix}`
+  const name = `vesta_test_${kind}_${suffix}`
   await admin.query(`CREATE DATABASE ${name}`)
   databases.push(name)
   const url = new URL(adminUrl)
@@ -70,18 +70,18 @@ try {
   }
   Object.assign(env, {
     NODE_ENV: 'production',
-    STARWARD_DEV_MODE: 'false',
-    STARWARD_TRUST_PROXY_HEADERS: 'false',
+    VESTA_DEV_MODE: 'false',
+    VESTA_TRUST_PROXY_HEADERS: 'false',
     ADMIN_EMAILS: '',
     DATABASE_URL: database,
     AUTH_DATABASE_URL: authDatabase,
     BETTER_AUTH_URL: `http://127.0.0.1:${frontendPort}`,
     RUST_BACKEND_URL: `http://127.0.0.1:${backendPort}`,
-    STARWARD_E2E_FRONTEND_PORT: String(frontendPort),
-    STARWARD_E2E_BACKEND_PORT: String(backendPort),
+    VESTA_E2E_FRONTEND_PORT: String(frontendPort),
+    VESTA_E2E_BACKEND_PORT: String(backendPort),
     BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
-    STARWARD_AUTH_SECRET: randomBytes(32).toString('hex'),
-    STARWARD_MASTER_KEY: randomBytes(32).toString('hex'),
+    VESTA_AUTH_SECRET: randomBytes(32).toString('hex'),
+    VESTA_MASTER_KEY: randomBytes(32).toString('hex'),
   })
   if (withBackend) {
     const testDatabase = await disposableDatabase('rust')

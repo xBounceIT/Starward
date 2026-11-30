@@ -20,7 +20,7 @@ jobs:
       tag: ${{ steps.version.outputs.tag }}
       version: ${{ steps.version.outputs.version }}
       is_prerelease: ${{ steps.version.outputs.is_prerelease }}
-      repo_lower: ${{ steps.version.outputs.repo_lower }}
+      image_prefix: ${{ steps.version.outputs.image_prefix }}
     steps:
       - name: Validate SemVer tag and compute metadata
         id: version
@@ -43,19 +43,20 @@ jobs:
             IS_PRERELEASE="false"
           fi
 
-          REPO_LOWER="${REPO,,}"
+          OWNER="${REPO%%/*}"
+          IMAGE_PREFIX="${OWNER,,}/vesta"
 
           {
             echo "tag=${TAG}"
             echo "version=${VERSION}"
             echo "is_prerelease=${IS_PRERELEASE}"
-            echo "repo_lower=${REPO_LOWER}"
+            echo "image_prefix=${IMAGE_PREFIX}"
           } >> "$GITHUB_OUTPUT"
 
           echo "Release tag: ${TAG}"
           echo "Derived app version: ${VERSION}"
           echo "Prerelease: ${IS_PRERELEASE}"
-          echo "GHCR repository prefix: ghcr.io/${REPO_LOWER}"
+          echo "GHCR repository prefix: ghcr.io/${IMAGE_PREFIX}"
 
   build-and-push:
     name: Build & Push (${{ matrix.name }})
@@ -71,13 +72,13 @@ jobs:
           - name: backend
             context: ./backend
             dockerfile: ./backend/Dockerfile
-            title: Starward Backend
-            description: Starward Password Manager - Rust Axum encrypted vault backend
+            title: Vesta Backend
+            description: Vesta Password Manager - Rust Axum encrypted vault backend
           - name: frontend
             context: ./frontend
             dockerfile: ./frontend/Dockerfile
-            title: Starward Frontend
-            description: Starward Password Manager - TanStack Start frontend
+            title: Vesta Frontend
+            description: Vesta Password Manager - TanStack Start frontend
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -96,7 +97,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ needs.prepare.outputs.repo_lower }}-${{ matrix.name }}
+          images: ghcr.io/${{ needs.prepare.outputs.image_prefix }}-${{ matrix.name }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern=v{{version}}
@@ -121,8 +122,8 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             APP_VERSION=${{ needs.prepare.outputs.version }}
-          cache-from: type=gha,scope=${{ matrix.name }}
-          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
+          cache-from: type=gha,scope=vesta-${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=vesta-${{ matrix.name }}
 
   release:
     name: Create GitHub Release
@@ -142,7 +143,7 @@ jobs:
           VERSION: ${{ needs.prepare.outputs.version }}
           IS_PRERELEASE: ${{ needs.prepare.outputs.is_prerelease }}
           REPO: ${{ github.repository }}
-          REPO_LOWER: ${{ needs.prepare.outputs.repo_lower }}
+          IMAGE_PREFIX: ${{ needs.prepare.outputs.image_prefix }}
         run: |
           set -euo pipefail
 
@@ -159,14 +160,14 @@ jobs:
             cat <<EOF
           ### Docker Images (GHCR)
 
-          - **Backend**: \`ghcr.io/${REPO_LOWER}-backend:${TAG}\` (\`${VERSION}\`)
-          - **Frontend**: \`ghcr.io/${REPO_LOWER}-frontend:${TAG}\` (\`${VERSION}\`)
+          - **Backend**: \`ghcr.io/${IMAGE_PREFIX}-backend:${TAG}\` (\`${VERSION}\`)
+          - **Frontend**: \`ghcr.io/${IMAGE_PREFIX}-frontend:${TAG}\` (\`${VERSION}\`)
 
           #### Deploy with Docker Compose
 
           \`\`\`bash
-          STARWARD_VERSION=${TAG} docker compose -f docker-compose.prod.yml pull
-          STARWARD_VERSION=${TAG} docker compose -f docker-compose.prod.yml up -d
+          VESTA_VERSION=${TAG} docker compose -f docker-compose.prod.yml pull
+          VESTA_VERSION=${TAG} docker compose -f docker-compose.prod.yml up -d
           \`\`\`
           EOF
           } > release-notes.md

@@ -183,7 +183,7 @@ const server = createServer(async (req, res) => {
     nodeStream.on('error', () => res.destroy())
     nodeStream.pipe(res)
   } catch (err) {
-    console.error('Starward frontend server error:', err)
+    console.error('Vesta frontend server error:', err)
     if (!res.headersSent) {
       res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' })
     }
@@ -193,6 +193,6 @@ const server = createServer(async (req, res) => {
 
 server.listen(PORT, HOST, () => {
   console.log(
-    `Starward frontend v${APP_VERSION} listening on http://${HOST}:${PORT}`,
+    `Vesta frontend v${APP_VERSION} listening on http://${HOST}:${PORT}`,
   )
 })

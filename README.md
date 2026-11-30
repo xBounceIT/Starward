@@ -1,4 +1,4 @@
-# Starward — Password Manager
+# Vesta — Password Manager
 
 Password manager full-stack con **backend Rust** (Axum + **PostgreSQL** + cifratura autenticata **AES-256-GCM**), **frontend TanStack Start** + **shadcn/ui** e autenticazione **Better Auth** su **PostgreSQL dedicato** (account locali + SSO OIDC/OAuth2).
 
@@ -19,7 +19,7 @@ Password manager full-stack con **backend Rust** (Axum + **PostgreSQL** + cifrat
    - Controllo degli accessi basato sui ruoli con ruoli globali **Admin** e **User** (il primo utente registrato diventa automaticamente **Admin**, con supporto opzionale per la variabile d'ambiente `ADMIN_EMAILS`).
    - **Pannello Admin** integrato nella sidebar (visibile esclusivamente agli utenti con ruolo **Admin**) con:
      - **Utenti**: visualizzazione dettagli utenti, statistiche cartelle/credenziali, modifica del ruolo (`Admin` / `User`) ed eliminazione utenti.
-     - **Service Account**: creazione e gestione (riservata agli **Admin**) di utenti di sistema con chiavi API dedicate (`sw_sa_...`), permessi `read` o `read_write`, rotazione/revoca chiavi, sospensione temporanea, selezione granulare di **cartelle specifiche** e **credenziali specifiche** e **allowlist IP** (IP singoli o CIDR IPv4/IPv6, configurabile dal pannello admin): le chiavi `sw_sa_...` vengono accettate solo dagli IP elencati (vuoto = qualsiasi IP) e ogni tentativo bloccato viene registrato nell'audit di sistema (`auth.service_account_ip_blocked`). Per usare l'IP reale del client dietro reverse proxy: `STARWARD_TRUST_PROXY_HEADERS=true` sul backend (da attivare solo se il proxy sovrascrive `X-Forwarded-For`/`X-Real-IP`).
+     - **Service Account**: creazione e gestione (riservata agli **Admin**) di utenti di sistema con chiavi API dedicate (`ve_sa_...`), permessi `read` o `read_write`, rotazione/revoca chiavi, sospensione temporanea, selezione granulare di **cartelle specifiche** e **credenziali specifiche** e **allowlist IP** (IP singoli o CIDR IPv4/IPv6, configurabile dal pannello admin): le chiavi `ve_sa_...` vengono accettate solo dagli IP elencati (vuoto = qualsiasi IP) e ogni tentativo bloccato viene registrato nell'audit di sistema (`auth.service_account_ip_blocked`). Per usare l'IP reale del client dietro reverse proxy: `VESTA_TRUST_PROXY_HEADERS=true` sul backend (da attivare solo se il proxy sovrascrive `X-Forwarded-For`/`X-Real-IP`).
      - **Audit di sistema**: registro globale degli eventi di sicurezza e amministrazione (*chi ha fatto cosa e quando*) con filtri per attore/ruolo, categoria risorsa, codice azione e intervallo temporale.
 
 4. **Sicurezza & UI Intuitiva**
@@ -27,25 +27,25 @@ Password manager full-stack con **backend Rust** (Axum + **PostgreSQL** + cifrat
    - Hardening delle risposte API: ogni risposta del backend (inclusi errori) è marcata `Cache-Control: no-store`, così i segreti decifrati non finiscono mai in cache di browser/proxy; i log SQL di sqlx sono disabilitati e i `Debug` dei DTO credenziali redattano i campi sensibili (`[REDACTED]`), così il plaintext non può leakare nei log nemmeno via `tracing`/`panic`.
    - Interfaccia master-detail ispirata ai moderni password manager: ricerca istantanea (`Ctrl+K`), filtri per categoria, copia rapida in un clic, generatore di password con indicatore di robustezza, tema chiaro/scuro e layout responsive.
 
-5. **Impostazioni Utente & API Key Personali (`sw_live_...`)**
+5. **Impostazioni Utente & API Key Personali (`ve_live_...`)**
    - Pannello impostazioni completo (Profilo, Sicurezza & Sessioni Attive, Preferenze Vault e Generatore Password, Gestione API Key).
    - Generazione di **API Key personali** salvate esclusivamente come hash **SHA-256**, con scelta dei permessi (`read` o `read_write`), restrizione opzionale a specifiche cartelle e scadenza configurabile.
-   - Autenticazione programmatica diretta tramite header `Authorization: Bearer sw_live_...` o `X-API-Key: sw_live_...` su `/api/v1/*` e `/api/*`.
+   - Autenticazione programmatica diretta tramite header `Authorization: Bearer ve_live_...` o `X-API-Key: ve_live_...` su `/api/v1/*` e `/api/*`.
 
-6. **Server MCP Integrato legato all'utenza (`sw_mcp_...`)**
+6. **Server MCP Integrato legato all'utenza (`ve_mcp_...`)**
    - Endpoint **Streamable HTTP** nativo su `/api/mcp` (compatibile con Claude Code, Cursor, VS Code, Antigravity e altri client MCP, senza container o porte aggiuntive).
-   - **Chiavi MCP dedicate (`sw_mcp_...`)** gestibili dalla scheda **MCP** nelle Impostazioni Utente: salvate solo come hash **SHA-256**, con permessi (`read` o `read_write`), restrizione opzionale a cartelle specifiche e scadenza configurabile.
-   - **Isolamento rigoroso**: le chiavi `sw_mcp_...` possono autenticarsi esclusivamente su `/api/mcp` (vengono rifiutate dalle API REST), mentre le chiavi REST (`sw_live_...`), i Service Account (`sw_sa_...`) e i token JWT non possono accedere al server MCP.
-   - **Segreti on-demand con Audit Log**: `list_vaults`, `list_credentials` e le risorse (`starward://vaults`, `starward://vaults/{vault_id}/credentials`) espongono solo metadati senza decifrare segreti; la decifratura avviene on-demand tramite `get_credential` con tracciamento automatico nel registro attività (`[via MCP: ...]`). Le chiavi `read_write` espongono anche `create_credential`, `update_credential`, `delete_credential` (e `create_vault` se non limitate a cartelle specifiche).
+   - **Chiavi MCP dedicate (`ve_mcp_...`)** gestibili dalla scheda **MCP** nelle Impostazioni Utente: salvate solo come hash **SHA-256**, con permessi (`read` o `read_write`), restrizione opzionale a cartelle specifiche e scadenza configurabile.
+   - **Isolamento rigoroso**: le chiavi `ve_mcp_...` possono autenticarsi esclusivamente su `/api/mcp` (vengono rifiutate dalle API REST), mentre le chiavi REST (`ve_live_...`), i Service Account (`ve_sa_...`) e i token JWT non possono accedere al server MCP.
+   - **Segreti on-demand con Audit Log**: `list_vaults`, `list_credentials` e le risorse (`vesta://vaults`, `vesta://vaults/{vault_id}/credentials`) espongono solo metadati senza decifrare segreti; la decifratura avviene on-demand tramite `get_credential` con tracciamento automatico nel registro attività (`[via MCP: ...]`). Le chiavi `read_write` espongono anche `create_credential`, `update_credential`, `delete_credential` (e `create_vault` se non limitate a cartelle specifiche).
    - Esempio di configurazione client MCP (`mcpServers`):
      ```json
      {
        "mcpServers": {
-         "starward": {
+         "vesta": {
            "type": "http",
            "url": "http://localhost:3000/api/mcp",
            "headers": {
-             "Authorization": "Bearer sw_mcp_..."
+             "Authorization": "Bearer ve_mcp_..."
            }
          }
        }
@@ -55,7 +55,7 @@ Password manager full-stack con **backend Rust** (Axum + **PostgreSQL** + cifrat
 ## Struttura del progetto
 
 ```text
-Starward/
+Vesta/
 ├── docker-compose.yml       # Istanza PostgreSQL 19 dedicata con volume persistente
 ├── backend/                 # Backend Rust (Axum + SQLx PostgreSQL + AES-256-GCM)
 │   └── src/
@@ -76,13 +76,13 @@ Starward/
 ## Deploy da immagini GHCR pre-compilate (Produzione)
 
 Le immagini Docker ufficiali vengono compilate e pubblicate automaticamente su **GitHub Container Registry (GHCR)** ad ogni tag `vX.Y.Z`:
-- `ghcr.io/xbounceit/starward-backend`
-- `ghcr.io/xbounceit/starward-frontend`
+- `ghcr.io/xbounceit/vesta-backend`
+- `ghcr.io/xbounceit/vesta-frontend`
 
 Per avviare lo stack senza compilare in locale:
 
 ```bash
-# 1. Copia e personalizza .env (opzionalmente imposta STARWARD_VERSION=v1.0.0)
+# 1. Copia e personalizza .env (opzionalmente imposta VESTA_VERSION=v1.0.0)
 cp .env.example .env
 
 # 2. Scarica le immagini da GHCR e avvia tutti i servizi
@@ -101,7 +101,7 @@ git push origin v1.0.0
 
 Il workflow `.github/workflows/release.yml` esegue automaticamente:
 1. Validazione del tag SemVer (`vX.Y.Z` o prerelease `vX.Y.Z-rc.1`) e derivazione di `APP_VERSION` (`X.Y.Z`).
-2. Build e push parallelo su GHCR delle immagini `starward-backend` e `starward-frontend` con tag SemVer (`X.Y.Z`, `vX.Y.Z`, `X.Y`, `X` e `latest` per le release stabili).
+2. Build e push parallelo su GHCR delle immagini `vesta-backend` e `vesta-frontend` con tag SemVer (`X.Y.Z`, `vX.Y.Z`, `X.Y`, `X` e `latest` per le release stabili).
 3. Creazione della GitHub Release con patch notes autogenerate (configurate in `.github/release.yml`), riferimenti alle immagini GHCR e allegato `docker-compose.prod.yml`.
 
 ## Deploy rapido con Docker Compose (build sul momento)
@@ -118,7 +118,7 @@ docker compose up --build -d
 
 - **App Web**: `http://0.0.0.0:3000` (raggiungibile da altri PC in rete tramite `http://<IP-DEL-SERVER>:3000`, o in locale su [http://localhost:3000](http://localhost:3000))
 - **Backend Rust Health**: `http://0.0.0.0:8080/api/health` (`http://<IP-DEL-SERVER>:8080/api/health`)
-- **PostgreSQL dedicato**: `localhost:5432` (volume persistente `starward_pgdata`)
+- **PostgreSQL dedicato**: `localhost:5432` (volume persistente `vesta_pgdata`)
 
 > Con `BETTER_AUTH_URL=http://0.0.0.0:3000` (impostazione predefinita in `.env.example`), frontend e backend accettano automaticamente le richieste provenienti da qualsiasi dispositivo sulla rete locale tramite l'IP/hostname del server. In produzione dietro dominio/HTTPS imposta l'URL esatto (es. `BETTER_AUTH_URL=https://vault.esempio.it`).
 
@@ -140,7 +140,7 @@ docker compose down
 ```bash
 docker compose up -d postgres
 ```
-Questo avvia un'istanza **PostgreSQL 19** dedicata su `127.0.0.1:5432` con database `starward` (utente `starward`, password `starward`).
+Questo avvia un'istanza **PostgreSQL 19** dedicata su `127.0.0.1:5432` con database `vesta` (utente `vesta`, password `vesta`).
 In alternativa puoi puntare a qualsiasi istanza PostgreSQL esterna o gestita (Neon, Supabase, RDS, self-hosted) configurando `DATABASE_URL` (e opzionalmente `AUTH_DATABASE_URL` se vuoi separare auth e vault su due database distinti).
 
 ### 2. Configura le variabili d'ambiente
@@ -148,7 +148,7 @@ In alternativa puoi puntare a qualsiasi istanza PostgreSQL esterna o gestita (Ne
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env
 ```
-> **Importante**: assicurati che `STARWARD_AUTH_SECRET` abbia lo stesso valore in `backend/.env` e `frontend/.env`.
+> **Importante**: assicurati che `VESTA_AUTH_SECRET` abbia lo stesso valore in `backend/.env` e `frontend/.env`.
 
 ### 3. Avvia il backend Rust (porta `8080`)
 ```bash
@@ -176,7 +176,7 @@ Apri [http://localhost:3000](http://localhost:3000) per accedere al vault.
   cd frontend
   pnpm install --frozen-lockfile
   pnpm exec playwright install chromium
-  STARWARD_TEST_POSTGRES_URL=postgres://starward:starward@127.0.0.1:5432/postgres pnpm test:stack
+  VESTA_TEST_POSTGRES_URL=postgres://vesta:vesta@127.0.0.1:5432/postgres pnpm test:stack
   ```
 
   L'utente PostgreSQL deve poter creare database. Il runner accetta solo loopback, crea database separati per auth, vault e test Rust (con uno schema per caso), usa chiavi effimere e rimuove i database creati a fine prova. Non puntarlo al database di produzione. Per eseguire solo le prove browser, usa `pnpm test:e2e` con la stessa variabile; genera comunque un nuovo build SSR.
@@ -203,7 +203,7 @@ Per attivare il login SSO in `frontend/.env`:
 cargo test --manifest-path backend/Cargo.toml
 
 # Test di integrazione completo contro PostgreSQL dedicato
-TEST_DATABASE_URL=postgres://starward:starward@127.0.0.1:5432/starward cargo test --manifest-path backend/Cargo.toml
+TEST_DATABASE_URL=postgres://vesta:vesta@127.0.0.1:5432/vesta cargo test --manifest-path backend/Cargo.toml
 
 # Typecheck e build di produzione del frontend TanStack Start
 pnpm --dir frontend typecheck

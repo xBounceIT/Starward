@@ -1,8 +1,8 @@
 [package]
-name = "starward-backend"
+name = "vesta-backend"
 version = "0.0.0-dev"
 edition = "2024"
-description = "Starward Password Manager - Centralized encrypted vault backend"
+description = "Vesta Password Manager - Centralized encrypted vault backend"
 
 [dependencies]
 axum = { version = "0.8", features = ["macros"] }

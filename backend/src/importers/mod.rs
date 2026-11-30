@@ -995,7 +995,7 @@ mod tests {
                             { "uri": "https://api.github.com" },
                             { "uri": null }
                         ],
-                        "username": "devops@starward.io",
+                        "username": "devops@vesta.test",
                         "password": "Secret!Password1",
                         "totp": "otpauth://totp/GitHub"
                     },

@@ -346,7 +346,7 @@ export function ServiceAccountDialog({
               <p className="text-xs text-muted-foreground">
                 {t('service-account-dialog.ip-help-1')}{' '}
                 <code className="rounded bg-muted px-1 py-0.5 text-[10px]">
-                  sw_sa_...
+                  ve_sa_...
                 </code>{' '}
                 {t('service-account-dialog.ip-help-2')}
               </p>

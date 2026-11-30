@@ -37,8 +37,8 @@ ENV HOST=0.0.0.0
 ENV PORT=3000
 ENV APP_VERSION=${APP_VERSION}
 
-LABEL org.opencontainers.image.title="Starward Frontend" \
-      org.opencontainers.image.description="Starward Password Manager - TanStack Start frontend" \
+LABEL org.opencontainers.image.title="Vesta Frontend" \
+      org.opencontainers.image.description="Vesta Password Manager - TanStack Start frontend" \
       org.opencontainers.image.version="${APP_VERSION}"
 
 USER node

@@ -78,7 +78,7 @@ const collapsibleFadeClass =
   'transition-opacity duration-200 delay-75 ease-out group-data-[collapsible=strip]:pointer-events-none group-data-[collapsible=strip]:opacity-0 group-data-[collapsible=strip]:duration-150 group-data-[collapsible=strip]:delay-0'
 
 // Stato di collasso dei gruppi nella sidebar, persistito in localStorage
-const COLLAPSED_GROUPS_STORAGE_KEY = 'starward-collapsed-groups'
+const COLLAPSED_GROUPS_STORAGE_KEY = 'vesta-collapsed-groups'
 
 export type VaultSelection =
   | { type: 'all' }
@@ -549,7 +549,7 @@ export function AppSidebar({
               aria-hidden={sidebarCollapsed || undefined}
               className="min-w-0 truncate text-xl leading-none font-semibold tracking-tight text-sidebar-foreground group-data-[collapsible=strip]:hidden"
             >
-              {t('app-sidebar.starward')}
+              {t('app-sidebar.vesta')}
             </span>
             <span
               inert={sidebarCollapsed}

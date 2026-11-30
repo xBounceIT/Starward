@@ -423,14 +423,14 @@ mod tests {
 
     #[test]
     fn otpauth_uri_parsing_and_normalization_work() {
-        let uri = "otpauth://totp/GitHub:alice%40starward.io?secret=JBSWY3DPEHPK3PXP&issuer=GitHub&algorithm=SHA256&digits=8&period=60";
+        let uri = "otpauth://totp/GitHub:alice%40vesta.io?secret=JBSWY3DPEHPK3PXP&issuer=GitHub&algorithm=SHA256&digits=8&period=60";
         let cfg = parse_totp_config(uri).unwrap();
         assert_eq!(cfg.secret_base32, "JBSWY3DPEHPK3PXP");
         assert_eq!(cfg.algorithm, OtpAlgorithm::Sha256);
         assert_eq!(cfg.digits, 8);
         assert_eq!(cfg.period, 60);
         assert_eq!(cfg.issuer.as_deref(), Some("GitHub"));
-        assert_eq!(cfg.label.as_deref(), Some("GitHub:alice@starward.io"));
+        assert_eq!(cfg.label.as_deref(), Some("GitHub:alice@vesta.test"));
 
         assert_eq!(
             normalize_totp_storage_value(&format!("  {uri}  ")).unwrap(),

@@ -198,7 +198,7 @@ fn build_tools_list(mcp_user: &AuthenticatedMcpUser) -> Vec<Value> {
     let mut tools = vec![
         json!({
             "name": "whoami",
-            "description": "Restituisce l'identità dell'utente Starward autenticato, i permessi della chiave MCP e l'eventuale restrizione sulle cartelle.",
+            "description": "Restituisce l'identità dell'utente Vesta autenticato, i permessi della chiave MCP e l'eventuale restrizione sulle cartelle.",
             "inputSchema": {
                 "type": "object",
                 "properties": {},
@@ -434,16 +434,16 @@ fn build_tools_list(mcp_user: &AuthenticatedMcpUser) -> Vec<Value> {
 
 fn build_resources_list() -> Vec<Value> {
     vec![json!({
-        "uri": "starward://vaults",
+        "uri": "vesta://vaults",
         "name": "Accessible Vaults",
-        "description": "Elenco delle cartelle Starward accessibili dalla chiave MCP corrente",
+        "description": "Elenco delle cartelle Vesta accessibili dalla chiave MCP corrente",
         "mimeType": "application/json"
     })]
 }
 
 fn build_resource_templates_list() -> Vec<Value> {
     vec![json!({
-        "uriTemplate": "starward://vaults/{vault_id}/credentials",
+        "uriTemplate": "vesta://vaults/{vault_id}/credentials",
         "name": "Vault Credentials Metadata",
         "description": "Metadati delle credenziali contenute nella cartella specificata (senza segreti in chiaro)",
         "mimeType": "application/json"
@@ -561,11 +561,11 @@ fn handle_initialize(params: &Value) -> Result<(Value, &'static str), RpcError> 
             }
         },
         "serverInfo": {
-            "name": "starward-mcp",
-            "title": "Starward Password Manager MCP Server",
+            "name": "vesta-mcp",
+            "title": "Vesta Password Manager MCP Server",
             "version": APP_VERSION
         },
-        "instructions": "Server MCP di Starward collegato alla tua chiave MCP personale. Usa list_vaults e list_credentials per consultare i metadati senza esporre segreti, e chiama get_credential solo quando ti serve decifrare una specifica credenziale."
+        "instructions": "Server MCP di Vesta collegato alla tua chiave MCP personale. Usa list_vaults e list_credentials per consultare i metadati senza esporre segreti, e chiama get_credential solo quando ti serve decifrare una specifica credenziale."
     });
 
     Ok((result, negotiated))
@@ -893,7 +893,7 @@ async fn handle_resources_read(
         .ok_or_else(|| RpcError::invalid_params("params deve essere un oggetto JSON"))?;
     let uri = require_non_empty_string(params_obj, "uri")?;
 
-    if uri == "starward://vaults" {
+    if uri == "vesta://vaults" {
         let vaults = list_vaults_for_user(state, &mcp_user.user)
             .await
             .map_err(|e| match e {
@@ -923,7 +923,7 @@ async fn handle_resources_read(
     }
 
     if let Some(rest) = uri
-        .strip_prefix("starward://vaults/")
+        .strip_prefix("vesta://vaults/")
         .and_then(|s| s.strip_suffix("/credentials"))
     {
         let vault_id = rest.trim();
@@ -1243,13 +1243,13 @@ mod tests {
         let key = McpKeyAuthContext {
             id: "mcp-1".to_string(),
             name: "Cursor".to_string(),
-            key_prefix: "sw_mcp_abcdef123".to_string(),
+            key_prefix: "ve_mcp_abcdef123".to_string(),
             permission: permission.to_string(),
             vault_ids: vault_ids.into_iter().map(String::from).collect(),
         };
         let user = AuthenticatedUser {
             id: "user-1".to_string(),
-            email: "alice@starward.io".to_string(),
+            email: "alice@vesta.test".to_string(),
             name: "Alice".to_string(),
             image: None,
             role: "admin".to_string(),
@@ -1362,7 +1362,7 @@ mod tests {
         let mcp_user = make_mcp_user("read", vec![]);
         // Ensure notification yields None even without hitting DB
         let pool = sqlx::postgres::PgPoolOptions::new()
-            .connect_lazy("postgres://starward:starward@127.0.0.1:5432/starward")
+            .connect_lazy("postgres://vesta:vesta@127.0.0.1:5432/vesta")
             .unwrap();
         let state = AppState {
             db: pool,
@@ -1397,7 +1397,7 @@ mod tests {
         let resp = resp.unwrap();
         assert_eq!(resp["id"], 1);
         assert_eq!(resp["result"]["protocolVersion"], "2025-03-26");
-        assert_eq!(resp["result"]["serverInfo"]["name"], "starward-mcp");
+        assert_eq!(resp["result"]["serverInfo"]["name"], "vesta-mcp");
 
         let bad_method = json!({
             "jsonrpc": "2.0",

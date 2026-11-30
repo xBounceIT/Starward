@@ -19,14 +19,14 @@ export type LanguageCode = (typeof SUPPORTED_LANGUAGES)[number]['code']
 
 export type LanguagePreference = LanguageCode | 'auto'
 
-export const LANGUAGE_STORAGE_KEY = 'starward-language'
+export const LANGUAGE_STORAGE_KEY = 'vesta-language'
 
 export const DEFAULT_LANGUAGE: LanguageCode = 'it'
 
 declare global {
   interface Window {
     /** Lingua usata dal server durante la SSR, serializzata nello stream HTML. */
-    __STARWARD_SERVER_LANGUAGE__?: string
+    __VESTA_SERVER_LANGUAGE__?: string
   }
 }
 
@@ -149,12 +149,12 @@ export function getFixedTFor(lang: LanguageCode): TFunction {
 }
 
 // Al primo render client usa la lingua serializzata dal server
-// (window.__STARWARD_SERVER_LANGUAGE__, iniettata nello stream HTML) cosi'
+// (window.__VESTA_SERVER_LANGUAGE__, iniettata nello stream HTML) cosi'
 // l'hydration confronta markup identici; la preferenza locale viene
 // applicata dopo il mount.
 function getInitialLanguage(): LanguageCode {
   if (typeof window !== 'undefined') {
-    const fromServer = window.__STARWARD_SERVER_LANGUAGE__
+    const fromServer = window.__VESTA_SERVER_LANGUAGE__
     if (fromServer === 'it' || fromServer === 'en') return fromServer
   }
   return resolveLanguage(getLanguagePreference())
