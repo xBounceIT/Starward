@@ -560,8 +560,7 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
         let is_env_admin = state.config.is_admin_email(&email_normalized);
 
         // Sync user into the centralized vault directory, preserving custom user display names and resolving RBAC role
-        let synced_user: (String, Option<String>, String, bool) = sqlx::query_as(
-            r#"
+        let sync_user_sql = r#"
             INSERT INTO users (id, email, name, image, role, is_service_account, created_at, last_seen_at)
             VALUES (
                 $1,
@@ -588,16 +587,29 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
                 END,
                 last_seen_at = EXCLUDED.last_seen_at
             RETURNING name, image, role, is_service_account
-            "#,
-        )
-        .bind(&claims.sub)
-        .bind(&email_normalized)
-        .bind(&fallback_name)
-        .bind(&claims.image)
-        .bind(now)
-        .bind(is_env_admin)
-        .fetch_one(&state.db)
-        .await?;
+            "#;
+        let sync_user = || {
+            sqlx::query_as(sync_user_sql)
+                .bind(&claims.sub)
+                .bind(&email_normalized)
+                .bind(&fallback_name)
+                .bind(&claims.image)
+                .bind(now)
+                .bind(is_env_admin)
+                .fetch_one(&state.db)
+        };
+        let synced_user: (String, Option<String>, String, bool) = match sync_user().await {
+            Err(ref error)
+                if error.as_database_error().and_then(|error| error.constraint())
+                    == Some("idx_users_email_lower") =>
+            {
+                // Another first request can win on the email index before
+                // the conflict on id is visible. Retry the same id upsert
+                // once: an email owned by a different id still fails.
+                sync_user().await?
+            }
+            result => result?,
+        };
 
         if synced_user.3 {
             return Err(AppError::Forbidden(
