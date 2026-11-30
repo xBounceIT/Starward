@@ -56,65 +56,65 @@
   --font-sans: var(--font-google-sans-flex);
   --font-serif: var(--font-google-sans-flex);
   --font-mono: var(--font-google-sans-flex);
-  --background: #f6f2ec;
+  --background: #e8e0d5;
   --foreground: #241e1a;
-  --card: #fcfaf6;
+  --card: #fffdf8;
   --card-foreground: #241e1a;
-  --popover: #fcfaf6;
+  --popover: #fffdf8;
   --popover-foreground: #241e1a;
-  --primary: #ddd0c2;
-  --brand-ink: #6d5f54;
-  --primary-outline: #6d5f54;
-  --primary-foreground: #241e1a;
-  --secondary: #eee7de;
+  --primary: #3a312b;
+  --brand-ink: #594a40;
+  --primary-outline: #3a312b;
+  --primary-foreground: #fffaf4;
+  --secondary: #f1ebe3;
   --secondary-foreground: #3a312b;
-  --muted: #eee7de;
-  --muted-foreground: #63554c;
-  --accent: #e9dfd4;
-  --accent-foreground: #50443c;
+  --muted: #eee7dd;
+  --muted-foreground: #5b4e44;
+  --accent: #e5dace;
+  --accent-foreground: #3a312b;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #ded4c9;
-  --input: #8c7c70;
-  --ring: #6d5f54;
+  --border: #b7a99c;
+  --input: #817163;
+  --ring: #594a40;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: #f0e9e0;
+  --sidebar: #e1d8cd;
   --sidebar-foreground: #241e1a;
-  --sidebar-primary: #ddd0c2;
-  --sidebar-primary-foreground: #241e1a;
-  --sidebar-accent: #e9dfd4;
-  --sidebar-accent-foreground: #50443c;
-  --sidebar-border: #ded4c9;
-  --sidebar-ring: #6d5f54;
+  --sidebar-primary: #3a312b;
+  --sidebar-primary-foreground: #fffaf4;
+  --sidebar-accent: #cec1b4;
+  --sidebar-accent-foreground: #3a312b;
+  --sidebar-border: #b7a99c;
+  --sidebar-ring: #594a40;
   color-scheme: light;
 }
 
 .dark {
-  --background: #1b1714;
+  --background: #151210;
   --foreground: #f4ede4;
-  --card: #262220;
+  --card: #2b2623;
   --card-foreground: #f4ede4;
-  --popover: #2b2623;
+  --popover: #342d28;
   --popover-foreground: #f4ede4;
-  --primary: #a49284;
-  --brand-ink: #bdaa98;
-  --primary-outline: #a49284;
+  --primary: #b1a091;
+  --brand-ink: #c3b1a1;
+  --primary-outline: #b1a091;
   --primary-foreground: #211b18;
-  --secondary: #332c27;
+  --secondary: #3a312b;
   --secondary-foreground: #f4ede4;
-  --muted: #302925;
-  --muted-foreground: #c2b4a8;
-  --accent: #3a312b;
-  --accent-foreground: #e5d4c5;
+  --muted: #352e29;
+  --muted-foreground: #ccbeb0;
+  --accent: #4b4037;
+  --accent-foreground: #f1e2d5;
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #49403a;
-  --input: #827267;
-  --ring: #bdaa98;
+  --border: #75665b;
+  --input: #a19386;
+  --ring: #c3b1a1;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
@@ -122,12 +122,12 @@
   --chart-5: oklch(0.645 0.246 16.439);
   --sidebar: #211b18;
   --sidebar-foreground: #f4ede4;
-  --sidebar-primary: #a49284;
+  --sidebar-primary: #b1a091;
   --sidebar-primary-foreground: #211b18;
-  --sidebar-accent: #3a312b;
-  --sidebar-accent-foreground: #e5d4c5;
-  --sidebar-border: #49403a;
-  --sidebar-ring: #bdaa98;
+  --sidebar-accent: #443a33;
+  --sidebar-accent-foreground: #f1e2d5;
+  --sidebar-border: #75665b;
+  --sidebar-ring: #c3b1a1;
   color-scheme: dark;
 }
 
@@ -273,7 +273,7 @@
   font-weight: 700;
 }
 
-/* Keep the stone-toned action recognizable on pale surfaces. */
+/* The dark walnut and light stone actions contrast with their surrounding surfaces. */
 :root:not(.sync-security) [data-slot="button"][data-variant="default"] {
   border: 1px solid var(--primary-outline);
 }
@@ -336,6 +336,11 @@
 .sync-security [data-slot="select-content"] {
   background-color: #0e1b33;
   border-color: rgba(255, 255, 255, 0.22);
+}
+
+/* A higher-contrast control border must not also brighten the input fill. */
+.dark:not(.sync-security) [data-slot="input"] {
+  background-color: var(--secondary);
 }
 
 .sync-security [data-slot="input"],

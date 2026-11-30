@@ -79,6 +79,7 @@ const collapsibleFadeClass =
 
 // Stato di collasso dei gruppi nella sidebar, persistito in localStorage
 const COLLAPSED_GROUPS_STORAGE_KEY = 'vesta-collapsed-groups'
+const ADMIN_BADGE_TONE = 'border-amber-500/30 bg-amber-500/15 text-amber-900 dark:text-amber-300'
 
 export type VaultSelection =
   | { type: 'all' }
@@ -1018,7 +1019,7 @@ export function AppSidebar({
                       {user.role === 'admin' ? (
                         <Badge
                           variant="secondary"
-                          className="h-4 shrink-0 border-amber-500/30 bg-amber-500/15 px-1.5 py-0 text-[9px] font-semibold text-amber-300"
+                          className={cn("h-4 shrink-0 px-1.5 py-0 text-[9px] font-semibold", ADMIN_BADGE_TONE)}
                         >
                           {t('app-sidebar.admin')}</Badge>
                       ) : (
@@ -1046,7 +1047,7 @@ export function AppSidebar({
                       {user.role === 'admin' ? (
                         <Badge
                           variant="secondary"
-                          className="gap-1 border-amber-500/30 bg-amber-500/15 px-1.5 py-0 text-[10px] font-semibold text-amber-300"
+                          className={cn("gap-1 px-1.5 py-0 text-[10px] font-semibold", ADMIN_BADGE_TONE)}
                         >
                           <ShieldCheck className="size-3" />
                           {t('app-sidebar.admin')}</Badge>
