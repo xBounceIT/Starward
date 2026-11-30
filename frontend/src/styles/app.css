@@ -19,6 +19,7 @@
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-brand-ink: var(--brand-ink);
   --color-primary-foreground: var(--primary-foreground);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -55,74 +56,76 @@
   --font-sans: var(--font-google-sans-flex);
   --font-serif: var(--font-google-sans-flex);
   --font-mono: var(--font-google-sans-flex);
-  --background: #fafafa;
-  --foreground: #161616;
-  --card: #ffffff;
-  --card-foreground: #161616;
-  --popover: #ffffff;
-  --popover-foreground: #161616;
-  --primary: #845b3e;
-  --primary-foreground: #ffffff;
-  --secondary: #f1f1f1;
-  --secondary-foreground: #282828;
-  --muted: #f3f3f3;
-  --muted-foreground: #555555;
-  --accent: #f4eeea;
-  --accent-foreground: #66462e;
+  --background: #f5eee5;
+  --foreground: #221a14;
+  --card: #fbf6ef;
+  --card-foreground: #221a14;
+  --popover: #fbf6ef;
+  --popover-foreground: #221a14;
+  --primary: #f0e5d7;
+  --brand-ink: #79563d;
+  --primary-foreground: #221a14;
+  --secondary: #000000;
+  --secondary-foreground: #ffffff;
+  --muted: #ece2d6;
+  --muted-foreground: #615348;
+  --accent: #eadfd1;
+  --accent-foreground: #553b29;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #e1e1e1;
-  --input: #8b8b8b;
-  --ring: #845b3e;
+  --border: #dbcec1;
+  --input: #887767;
+  --ring: #79563d;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: #ffffff;
-  --sidebar-foreground: #161616;
-  --sidebar-primary: #845b3e;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f4eeea;
-  --sidebar-accent-foreground: #66462e;
-  --sidebar-border: #e1e1e1;
-  --sidebar-ring: #845b3e;
+  --sidebar: #f0e7dc;
+  --sidebar-foreground: #221a14;
+  --sidebar-primary: #f0e5d7;
+  --sidebar-primary-foreground: #221a14;
+  --sidebar-accent: #e8dbcc;
+  --sidebar-accent-foreground: #553b29;
+  --sidebar-border: #dbcec1;
+  --sidebar-ring: #79563d;
   color-scheme: light;
 }
 
 .dark {
-  --background: #09090a;
-  --foreground: #f5f5f5;
-  --card: #151516;
-  --card-foreground: #f5f5f5;
-  --popover: #1a1a1b;
-  --popover-foreground: #f5f5f5;
-  --primary: #c89f77;
-  --primary-foreground: #18120e;
-  --secondary: #232324;
-  --secondary-foreground: #f5f5f5;
-  --muted: #232324;
-  --muted-foreground: #b3b3b5;
-  --accent: #27211d;
-  --accent-foreground: #edc9a6;
+  --background: #15110f;
+  --foreground: #f8f4ef;
+  --card: #1a1512;
+  --card-foreground: #f8f4ef;
+  --popover: #201a17;
+  --popover-foreground: #f8f4ef;
+  --primary: #221b17;
+  --brand-ink: #cda780;
+  --primary-foreground: #f8f4ef;
+  --secondary: #ffffff;
+  --secondary-foreground: #000000;
+  --muted: #2b231e;
+  --muted-foreground: #c3b7ad;
+  --accent: #382c24;
+  --accent-foreground: #f1d7bd;
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #343435;
-  --input: #767677;
-  --ring: #c89f77;
+  --border: #483a31;
+  --input: #7d6a5d;
+  --ring: #cda780;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #101011;
-  --sidebar-foreground: #f5f5f5;
-  --sidebar-primary: #c89f77;
-  --sidebar-primary-foreground: #18120e;
-  --sidebar-accent: #27211d;
-  --sidebar-accent-foreground: #edc9a6;
-  --sidebar-border: #343435;
-  --sidebar-ring: #c89f77;
+  --sidebar: #191411;
+  --sidebar-foreground: #f8f4ef;
+  --sidebar-primary: #221b17;
+  --sidebar-primary-foreground: #f8f4ef;
+  --sidebar-accent: #382c24;
+  --sidebar-accent-foreground: #f1d7bd;
+  --sidebar-border: #483a31;
+  --sidebar-ring: #cda780;
   color-scheme: dark;
 }
 
@@ -135,6 +138,7 @@
   --popover: #0e1b33;
   --popover-foreground: #ffffff;
   --primary: #ff9c00;
+  --brand-ink: #ff9c00;
   --primary-foreground: #1a2c4b;
   --secondary: #1a2c4b;
   --secondary-foreground: #ffffff;
@@ -265,6 +269,18 @@
 
 [data-slot="button"][data-variant="default"] {
   font-weight: 700;
+}
+
+/* Primary fills share the canvas hue; an ink outline identifies the action. */
+:root:not(.sync-security) [data-slot="button"][data-variant="default"] {
+  border: 1px solid var(--brand-ink);
+}
+
+:root:not(.sync-security) [data-slot="tabs-list"][data-variant="default"]
+  [data-slot="tabs-trigger"][data-state="active"] {
+  background-color: var(--secondary);
+  border-color: var(--secondary);
+  color: var(--secondary-foreground);
 }
 
 .sync-security [data-slot="button"][data-variant="default"] {
@@ -415,23 +431,10 @@
       url("../assets/vesta-login.webp") 18% top / cover no-repeat;
   }
 
-  .vesta-login-wordmark {
-    color: #f5f5f5;
-    background: #101011;
-  }
-
   .vesta-login-card {
     box-shadow: 0 24px 64px rgb(0 0 0 / 32%);
   }
 
-  :root:not(.sync-security) .vesta-login-submit {
-    background-image: linear-gradient(
-      105deg,
-      color-mix(in srgb, var(--primary) 94%, white),
-      var(--primary) 55%,
-      color-mix(in srgb, var(--primary) 94%, black)
-    );
-  }
 
   @media (min-width: 56rem) {
     .vesta-login {

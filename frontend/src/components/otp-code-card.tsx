@@ -222,7 +222,7 @@ export function OtpCodeCard({
                       ? 'stroke-destructive'
                       : isExpiringSoon
                         ? 'stroke-amber-500'
-                        : 'stroke-primary sync-security:stroke-[#ff9c00]',
+                        : 'stroke-brand-ink sync-security:stroke-[#ff9c00]',
                   )}
                 />
               </svg>
@@ -260,7 +260,7 @@ export function OtpCodeCard({
                     ? 'text-destructive'
                     : isExpiringSoon
                       ? 'text-amber-500 dark:text-amber-400'
-                      : 'text-foreground group-hover:text-primary sync-security:text-[#ff9c00] sync-security:group-hover:text-white',
+                      : 'text-foreground group-hover:text-brand-ink sync-security:text-[#ff9c00] sync-security:group-hover:text-white',
                 )}
               >
                 {otp.formattedCode}
@@ -304,7 +304,7 @@ export function OtpCodeCard({
                 ? 'bg-destructive'
                 : isExpiringSoon
                   ? 'bg-amber-500'
-                  : 'bg-primary sync-security:bg-[#ff9c00]',
+                  : 'bg-brand-ink sync-security:bg-[#ff9c00]',
             )}
             style={{ width: `${Math.round(otp.progress * 100)}%` }}
           />

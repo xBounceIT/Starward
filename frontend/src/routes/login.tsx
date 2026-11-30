@@ -115,14 +115,14 @@ function LoginPage() {
   return (
     <main className="vesta-login">
       <div className="vesta-login-panel flex w-full max-w-sm flex-col gap-4">
-        <div className="vesta-login-wordmark flex items-center gap-3 self-start rounded-md ml-3.5 px-2.5 py-1.5">
-          <div className="flex size-7 items-center justify-center rounded-sm border border-[#c89f77]/70 text-[#e1bc96] sync-security:border-primary/70 sync-security:text-primary">
+        <div className="vesta-login-wordmark ml-3.5 flex items-center gap-3 self-start rounded-md bg-secondary px-2.5 py-1.5 text-secondary-foreground sync-security:bg-[#101011] sync-security:text-[#f5f5f5]">
+          <div className="flex size-7 items-center justify-center rounded-sm border border-current/60 sync-security:border-brand-ink/70 sync-security:text-brand-ink">
             <ShieldCheck className="size-4" aria-hidden="true" />
           </div>
           <span className="font-sans text-base font-semibold uppercase tracking-[0.15em]">{t('login.vesta')}</span>
         </div>
 
-        <Card className="vesta-login-card rounded-lg border-t-2 border-t-primary/75">
+        <Card className="vesta-login-card rounded-lg border-t-2 border-t-brand-ink/75">
           <CardHeader>
             <CardTitle>
               <h1 className="text-xl font-semibold">{t('login.accedi-al-tuo-vault')}</h1>
@@ -170,7 +170,7 @@ function LoginPage() {
                       required
                     />
                   </div>
-                  <Button type="submit" className="vesta-login-submit w-full" disabled={loading}>
+                  <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? t('login.accesso-in-corso') : t('login.accedi')}
                   </Button>
                 </form>
@@ -215,7 +215,7 @@ function LoginPage() {
                       required
                     />
                   </div>
-                  <Button type="submit" className="vesta-login-submit w-full" disabled={loading}>
+                  <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? t('login.creazione-account') : t('login.crea-account')}
                   </Button>
                 </form>
