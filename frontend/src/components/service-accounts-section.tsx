@@ -413,7 +413,7 @@ export function ServiceAccountsSection({
                   className={cn(
                     'inline-flex h-8 items-center rounded-md px-3 text-xs font-medium transition-colors',
                     active
-                      ? 'bg-secondary text-secondary-foreground shadow-xs sync-security:bg-[#ff9c00] sync-security:text-[#000c20]'
+                      ? 'bg-accent text-accent-foreground shadow-xs sync-security:bg-[#ff9c00] sync-security:text-[#000c20]'
                       : 'text-muted-foreground hover:text-foreground',
                   )}
                 >

@@ -109,7 +109,7 @@ function filterPillClassName(active: boolean): string {
   return cn(
     'inline-flex h-8 shrink-0 items-center gap-1.5 px-3.5 text-xs transition-colors rounded-md',
     active
-      ? 'bg-secondary text-secondary-foreground shadow-xs border sync-security:border-[#ff9c00] sync-security:bg-[#ff9c00] font-bold sync-security:text-[#1a2c4b]'
+      ? 'bg-accent text-accent-foreground shadow-xs border sync-security:border-[#ff9c00] sync-security:bg-[#ff9c00] font-bold sync-security:text-[#1a2c4b]'
       : 'border border-border/70 bg-card/40 font-medium text-muted-foreground hover:bg-card hover:text-foreground sync-security:border-white/20 sync-security:bg-[#0e1b33] sync-security:text-white/80 sync-security:hover:border-[#ff9c00] sync-security:hover:text-[#ff9c00]',
   )
 }

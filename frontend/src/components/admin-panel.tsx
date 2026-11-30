@@ -545,7 +545,7 @@ function ActorColumnFilter({
               className={cn(
                 'flex-1 rounded-md px-2 py-1 text-[11px] font-medium transition-colors',
                 value.role === pill.value
-                  ? 'bg-secondary text-secondary-foreground sync-security:bg-[#ff9c00] sync-security:font-bold sync-security:text-[#1a2c4b]'
+                  ? 'bg-accent text-accent-foreground sync-security:bg-[#ff9c00] sync-security:font-bold sync-security:text-[#1a2c4b]'
                   : 'text-muted-foreground hover:text-foreground sync-security:hover:text-[#ff9c00]',
               )}
             >
@@ -1403,7 +1403,7 @@ export function AdminPanel({
                       className={cn(
                         'inline-flex h-8 items-center px-3 text-xs font-medium transition-colors rounded-md',
                         active
-                          ? 'bg-secondary text-secondary-foreground shadow-xs sync-security:bg-[#ff9c00] font-bold sync-security:text-[#1a2c4b]'
+                          ? 'bg-accent text-accent-foreground shadow-xs sync-security:bg-[#ff9c00] font-bold sync-security:text-[#1a2c4b]'
                           : 'text-muted-foreground hover:text-foreground sync-security:hover:text-[#ff9c00]',
                       )}
                     >
