@@ -456,10 +456,9 @@ mod tests {
         // A unique search path isolates every case. The runner disposes of the
         // entire test database even if assertions fail; no FK-sensitive row deletes.
         let schema = format!("starward_case_{}", Uuid::new_v4().simple());
-        sqlx::query(&format!("CREATE SCHEMA {schema}"))
-            .execute(&pool)
-            .await
-            .unwrap();
+        let mut create = sqlx::QueryBuilder::<sqlx::Postgres>::new("CREATE SCHEMA ");
+        // Identifiers cannot be bound; this one contains only a fixed prefix and UUID hex.
+        create.push(&schema).build().execute(&pool).await.unwrap();
         pool.close().await;
         url.query_pairs_mut().append_pair("options[search_path]", &schema);
         url.into()
