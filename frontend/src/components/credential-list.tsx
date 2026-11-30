@@ -839,7 +839,7 @@ export const CredentialList = memo(function CredentialList({
                   style={getVaultColor(activeVault.color).style}
                 />
               ) : null}
-              <h2 className="truncate font-serif text-2xl font-semibold leading-tight">
+              <h2 className="truncate font-bold text-lg tracking-normal">
                 {headerTitle}
               </h2>
               {activeVault?.owner_group_name && (

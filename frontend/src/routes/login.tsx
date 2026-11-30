@@ -119,14 +119,13 @@ function LoginPage() {
           <div className="flex size-7 items-center justify-center rounded-sm border border-current/60 sync-security:border-brand-ink/70 sync-security:text-brand-ink">
             <ShieldCheck className="size-4" aria-hidden="true" />
           </div>
-          <span className="font-serif text-base font-semibold uppercase tracking-[0.15em]">{t('login.vesta')}</span>
+          <span className="font-sans text-lg font-semibold tracking-normal">{t('login.vesta')}</span>
         </div>
 
         <Card className="vesta-login-card rounded-lg border-t-2 border-t-brand-ink/75">
           <CardHeader>
-            <CardTitle>
-              <h1 className="font-serif text-[1.65rem] font-semibold leading-tight">{t('login.accedi-al-tuo-vault')}</h1>
-            </CardTitle>
+            <CardTitle className="text-lg sync-security:text-[#ff9c00]">
+              {t('login.accedi-al-tuo-vault')}</CardTitle>
             <CardDescription>
               {ssoProviders.length > 0
                 ? t('login.accedi-con-le-tue-credenziali-o-tramite-sso')

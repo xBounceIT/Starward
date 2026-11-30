@@ -4,32 +4,14 @@
 @custom-variant dark (&:is(.dark *, .sync-security *));
 @custom-variant sync-security (&:is(.sync-security *));
 
-@font-face {
-  font-family: 'Source Sans 3';
-  src: url('../assets/fonts/source-sans-3-3.052.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 200 900;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Source Serif 4';
-  src: url('../assets/fonts/source-serif-4-4.005-semibold.woff2') format('woff2');
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
 @theme static {
-  --font-vesta-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
-  --font-vesta-serif: 'Source Serif 4', ui-serif, Georgia, serif;
-  --font-vesta-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+  --font-google-sans-flex: 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
 }
 
 @theme inline {
-  --font-sans: var(--font-vesta-sans);
-  --font-serif: var(--font-vesta-serif);
-  --font-mono: var(--font-vesta-mono);
+  --font-sans: var(--font-google-sans-flex);
+  --font-serif: var(--font-google-sans-flex);
+  --font-mono: var(--font-google-sans-flex);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -71,6 +53,9 @@
 
 :root {
   --radius: 0.5rem;
+  --font-sans: var(--font-google-sans-flex);
+  --font-serif: var(--font-google-sans-flex);
+  --font-mono: var(--font-google-sans-flex);
   --background: #f6f2ec;
   --foreground: #241e1a;
   --card: #fcfaf6;
@@ -226,8 +211,9 @@
     @apply bg-background text-foreground;
   }
 
+  /* Google Sans Flex typography shared by every theme */
   body {
-    font-family: var(--font-vesta-sans);
+    font-family: var(--font-google-sans-flex);
     font-optical-sizing: auto;
   }
 
@@ -238,7 +224,7 @@
   [data-slot="alert-dialog-title"],
   [data-slot="card-title"],
   [data-slot="sheet-title"] {
-    font-family: var(--font-vesta-sans);
+    font-family: var(--font-google-sans-flex);
     letter-spacing: normal;
   }
 
@@ -272,7 +258,7 @@
 }
 
 [data-slot="sidebar-group-label"] {
-  font-family: var(--font-vesta-sans);
+  font-family: var(--font-google-sans-flex);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;

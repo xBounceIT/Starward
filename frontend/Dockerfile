@@ -29,7 +29,6 @@ COPY --link --from=production-dependencies --chown=1000:1000 /app/node_modules .
 COPY --link --chown=1000:1000 server.mjs ./server.mjs
 COPY --link --from=builder --chown=1000:1000 /app/package.json ./package.json
 COPY --link --from=builder --chown=1000:1000 /app/dist ./dist
-COPY --link --from=builder --chown=1000:1000 /app/src/assets/fonts/OFL-*.md ./licenses/
 
 ARG APP_VERSION=0.0.0-dev
 
