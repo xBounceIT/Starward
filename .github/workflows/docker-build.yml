@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: docker-build-${{ github.ref }}
+  group: vesta-docker-build-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -33,7 +33,7 @@ jobs:
         shell: bash
     env:
       APP_VERSION: 9.9.0-cache-smoke
-      COMPOSE_PROJECT_NAME: starward-docker-cache
+      COMPOSE_PROJECT_NAME: vesta-docker-cache
       POSTGRES_PORT: 25432
       BACKEND_PORT: 28080
       FRONTEND_PORT: 23000
@@ -50,29 +50,30 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./backend
-          tags: starward-docker-cache-backend
+          tags: vesta-docker-cache-backend
           load: true
           build-args: APP_VERSION=${{ env.APP_VERSION }}
-          cache-from: ${{ github.event_name == 'push' && 'type=gha,scope=backend' || '' }}
-          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=backend' || '' }}
+          cache-from: ${{ github.event_name == 'push' && 'type=gha,scope=vesta-backend' || '' }}
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=vesta-backend' || '' }}
       - name: Build frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
-          tags: starward-docker-cache-frontend
+          tags: vesta-docker-cache-frontend
           load: true
           build-args: APP_VERSION=${{ env.APP_VERSION }}
-          cache-from: ${{ github.event_name == 'push' && 'type=gha,scope=frontend' || '' }}
-          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=frontend' || '' }}
+          cache-from: ${{ github.event_name == 'push' && 'type=gha,scope=vesta-frontend' || '' }}
+          cache-to: ${{ github.event_name == 'push' && 'type=gha,mode=max,scope=vesta-frontend' || '' }}
       - name: Smoke test the Compose stack
         run: |
           docker compose up --detach --no-build --wait --wait-timeout 90
           curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/health" |
-            jq -e --arg version "$APP_VERSION" '.status == "ok" and .service == "starward-backend" and .version == $version and .database == "postgresql"'
+            jq -e --arg version "$APP_VERSION" '.status == "ok" and .service == "vesta-backend" and .version == $version and .database == "postgresql"'
           curl -fsS "http://127.0.0.1:$FRONTEND_PORT/api/health" |
-            jq -e --arg version "$APP_VERSION" '.status == "ok" and .service == "starward-frontend" and .version == $version'
-          curl -fsS "http://127.0.0.1:$FRONTEND_PORT/login" -o "$RUNNER_TEMP/starward-login.html"
-          grep -q 'type="password"' "$RUNNER_TEMP/starward-login.html"
+            jq -e --arg version "$APP_VERSION" '.status == "ok" and .service == "vesta-frontend" and .version == $version'
+          curl -fsS "http://127.0.0.1:$FRONTEND_PORT/login" -o "$RUNNER_TEMP/vesta-login.html"
+          grep -Fq '<title>Vesta — Password Manager</title>' "$RUNNER_TEMP/vesta-login.html"
+          grep -q 'type="password"' "$RUNNER_TEMP/vesta-login.html"
       - name: Verify only changed application code rebuilds
         if: github.event_name == 'pull_request'
         env:
@@ -83,24 +84,24 @@ jobs:
             awk -v step="$step" 'index($0, step) { ids[$1] = 1 } $2 == "CACHED" && ($1 in ids) { found = 1 } END { exit !found }' "$log"
           }
 
-          sed -i 's/"starward-backend"/"starward-backend-source-edit"/' backend/src/routes/health.rs
+          sed -i 's/"vesta-backend"/"vesta-backend-source-edit"/' backend/src/routes/health.rs
           docker buildx build --builder "$BUILDER" --progress=plain --load \
-            --build-arg "APP_VERSION=$APP_VERSION" -t starward-docker-cache-backend ./backend 2>&1 |
-            tee "$RUNNER_TEMP/starward-backend-build.log"
-          assert_cached "$RUNNER_TEMP/starward-backend-build.log" 'RUN mkdir -p src'
+            --build-arg "APP_VERSION=$APP_VERSION" -t vesta-docker-cache-backend ./backend 2>&1 |
+            tee "$RUNNER_TEMP/vesta-backend-build.log"
+          assert_cached "$RUNNER_TEMP/vesta-backend-build.log" 'RUN mkdir -p src'
 
-          sed -i "s/'starward-frontend'/'starward-frontend-source-edit'/" frontend/src/routes/api/health.ts
+          sed -i "s/'vesta-frontend'/'vesta-frontend-source-edit'/" frontend/src/routes/api/health.ts
           docker buildx build --builder "$BUILDER" --progress=plain --load \
-            --build-arg "APP_VERSION=$APP_VERSION" -t starward-docker-cache-frontend ./frontend 2>&1 |
-            tee "$RUNNER_TEMP/starward-frontend-build.log"
-          assert_cached "$RUNNER_TEMP/starward-frontend-build.log" 'RUN pnpm install --frozen-lockfile'
-          assert_cached "$RUNNER_TEMP/starward-frontend-build.log" 'RUN pnpm prune --prod'
+            --build-arg "APP_VERSION=$APP_VERSION" -t vesta-docker-cache-frontend ./frontend 2>&1 |
+            tee "$RUNNER_TEMP/vesta-frontend-build.log"
+          assert_cached "$RUNNER_TEMP/vesta-frontend-build.log" 'RUN pnpm install --frozen-lockfile'
+          assert_cached "$RUNNER_TEMP/vesta-frontend-build.log" 'RUN pnpm prune --prod'
 
           docker compose up --detach --no-build --force-recreate --wait --wait-timeout 90 backend frontend
           curl -fsS "http://127.0.0.1:$BACKEND_PORT/api/health" |
-            jq -e '.service == "starward-backend-source-edit"'
+            jq -e '.service == "vesta-backend-source-edit"'
           curl -fsS "http://127.0.0.1:$FRONTEND_PORT/api/health" |
-            jq -e '.service == "starward-frontend-source-edit"'
+            jq -e '.service == "vesta-frontend-source-edit"'
       - name: Compose logs and cleanup
         if: always()
         run: |

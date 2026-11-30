@@ -18,15 +18,15 @@ pub fn hash_api_key(raw_key: &str) -> String {
 }
 
 pub fn generate_api_key() -> (String, String, String) {
-    generate_prefixed_api_key("sw_live_")
+    generate_prefixed_api_key("ve_live_")
 }
 
 pub fn generate_service_account_api_key() -> (String, String, String) {
-    generate_prefixed_api_key("sw_sa_")
+    generate_prefixed_api_key("ve_sa_")
 }
 
 pub fn generate_mcp_key() -> (String, String, String) {
-    generate_prefixed_api_key("sw_mcp_")
+    generate_prefixed_api_key("ve_mcp_")
 }
 
 fn generate_prefixed_api_key(prefix: &str) -> (String, String, String) {
@@ -38,7 +38,7 @@ fn generate_prefixed_api_key(prefix: &str) -> (String, String, String) {
     (raw_key, key_prefix, key_hash)
 }
 
-const SALT: &[u8] = b"starward-vault-aes256gcm-v1";
+const SALT: &[u8] = b"vesta-vault-aes256gcm-v1";
 const INFO: &[u8] = b"credential-secret-encryption";
 
 #[derive(Clone)]
@@ -125,12 +125,12 @@ mod tests {
     }
 
     #[test]
-    fn hkdf_key_derivation_matches_rfc5869_vector() {
+    fn hkdf_key_derivation_matches_vesta_vector() {
         let crypto = VaultCrypto::from_master_key("super-secret-master-key"); // codeql[trust/hard-coded-cryptographic-value]
         let derived_hex: String = crypto.key.iter().map(|b| format!("{b:02x}")).collect();
         assert_eq!(
             derived_hex,
-            "6ed3d88af34bef87446a5621d2fe3cbdd4cb2ab1cd09cd7f72cf73eafccee22f"
+            "7a134e7cac9d19c7b66142bac3e2a8faf26aedd1f9bd5b5cca0ba463c81731dd"
         );
     }
 
@@ -139,7 +139,7 @@ mod tests {
         let (key1, prefix1, hash1) = generate_api_key();
         let (key2, prefix2, hash2) = generate_api_key();
 
-        assert!(key1.starts_with("sw_live_"));
+        assert!(key1.starts_with("ve_live_"));
         assert_eq!(key1.len(), 56);
         assert_eq!(prefix1.len(), 16);
         assert_eq!(prefix1, &key1[..16]);
@@ -156,7 +156,7 @@ mod tests {
         let (key1, prefix1, hash1) = generate_service_account_api_key();
         let (key2, prefix2, hash2) = generate_service_account_api_key();
 
-        assert!(key1.starts_with("sw_sa_"));
+        assert!(key1.starts_with("ve_sa_"));
         assert_eq!(key1.len(), 54);
         assert_eq!(prefix1.len(), 16);
         assert_eq!(prefix1, &key1[..16]);
@@ -173,7 +173,7 @@ mod tests {
         let (key1, prefix1, hash1) = generate_mcp_key();
         let (key2, prefix2, hash2) = generate_mcp_key();
 
-        assert!(key1.starts_with("sw_mcp_"));
+        assert!(key1.starts_with("ve_mcp_"));
         assert_eq!(key1.len(), 55);
         assert_eq!(prefix1.len(), 16);
         assert_eq!(prefix1, &key1[..16]);

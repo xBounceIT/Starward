@@ -27,7 +27,7 @@ use tracing_subscriber::{layer::SubscriberExt, util::SubscriberInitExt};
 
 use crate::{config::Config, crypto::VaultCrypto};
 
-pub const APP_VERSION: &str = env!("STARWARD_APP_VERSION");
+pub const APP_VERSION: &str = env!("VESTA_APP_VERSION");
 
 #[derive(Clone)]
 pub struct AppState {
@@ -86,7 +86,7 @@ fn build_cors_origin(raw: &str) -> AllowOrigin {
         panic!(
             "CORS_ORIGIN must be an explicit origin in production (wildcard-like values such as * or 0.0.0.0 are rejected; the configured value is intentionally not echoed to logs). \
              Set CORS_ORIGIN to the frontend URL (e.g. https://vault.example.com), \
-             or set STARWARD_DEV_MODE=true for local development."
+             or set VESTA_DEV_MODE=true for local development."
         );
     }
 
@@ -302,7 +302,7 @@ async fn main() {
     tracing_subscriber::registry()
         .with(
             tracing_subscriber::EnvFilter::try_from_default_env()
-                .unwrap_or_else(|_| "starward_backend=debug,tower_http=info".into()),
+                .unwrap_or_else(|_| "vesta_backend=debug,tower_http=info".into()),
         )
         .with(tracing_subscriber::fmt::layer())
         .init();
@@ -314,7 +314,7 @@ async fn main() {
         panic!(
             "CORS_ORIGIN must be an explicit origin in production (wildcard-like values such as * or 0.0.0.0 are rejected; the configured value is intentionally not echoed to logs). \
              Set CORS_ORIGIN to the frontend URL (e.g. https://vault.example.com), \
-             or set STARWARD_DEV_MODE=true for local development."
+             or set VESTA_DEV_MODE=true for local development."
         );
     }
     let db = init_db(&config.database_url)
@@ -330,7 +330,7 @@ async fn main() {
     let app = build_app(state);
 
     tracing::info!(
-        "Starward Rust backend v{} (PostgreSQL) listening on http://{}",
+        "Vesta Rust backend v{} (PostgreSQL) listening on http://{}",
         APP_VERSION,
         addr
     );
@@ -401,10 +401,10 @@ mod tests {
 
     #[test]
     fn admin_emails_parsing_and_matching_works() {
-        let parsed = crate::config::parse_admin_emails(" Admin@Starward.io , ops@starward.io ,, ");
+        let parsed = crate::config::parse_admin_emails(" Admin@Vesta.test , ops@vesta.test ,, ");
         assert_eq!(
             parsed,
-            vec!["admin@starward.io".to_string(), "ops@starward.io".to_string()]
+            vec!["admin@vesta.test".to_string(), "ops@vesta.test".to_string()]
         );
 
         let cfg = Config {
@@ -417,9 +417,9 @@ mod tests {
             trust_proxy_headers: false,
             admin_emails: parsed,
         };
-        assert!(cfg.is_admin_email("ADMIN@starward.io"));
-        assert!(cfg.is_admin_email(" ops@starward.io "));
-        assert!(!cfg.is_admin_email("user@starward.io"));
+        assert!(cfg.is_admin_email("ADMIN@vesta.test"));
+        assert!(cfg.is_admin_email(" ops@vesta.test "));
+        assert!(!cfg.is_admin_email("user@vesta.test"));
         assert!(!cfg.is_admin_email(""));
     }
 
@@ -432,9 +432,9 @@ mod tests {
         assert_eq!(by_id.role, "editor");
 
         let by_email: crate::models::ShareVaultRequest =
-            serde_json::from_value(json!({ "email": "bob@starward.io" })).unwrap();
+            serde_json::from_value(json!({ "email": "bob@vesta.test" })).unwrap();
         assert_eq!(by_email.user_id, None);
-        assert_eq!(by_email.email.as_deref(), Some("bob@starward.io"));
+        assert_eq!(by_email.email.as_deref(), Some("bob@vesta.test"));
         assert_eq!(by_email.role, "viewer");
     }
 
@@ -444,7 +444,7 @@ mod tests {
         let mut url = url::Url::parse(&raw).expect("invalid test database URL");
         assert!(
             matches!(url.host_str(), Some("127.0.0.1" | "[::1]" | "localhost"))
-                && url.path().starts_with("/starward_test_rust_")
+                && url.path().starts_with("/vesta_test_rust_")
                 && url.query().is_none(),
             "use the disposable database created by pnpm test:stack"
         );
@@ -455,7 +455,7 @@ mod tests {
             .unwrap();
         // A unique search path isolates every case. The runner disposes of the
         // entire test database even if assertions fail; no FK-sensitive row deletes.
-        let schema = format!("starward_case_{}", Uuid::new_v4().simple());
+        let schema = format!("vesta_case_{}", Uuid::new_v4().simple());
         let mut create = sqlx::QueryBuilder::<sqlx::Postgres>::new("CREATE SCHEMA ");
         // Identifiers cannot be bound; this one contains only a fixed prefix and UUID hex.
         create.push(&schema).build().execute(&pool).await.unwrap();
@@ -472,8 +472,8 @@ mod tests {
         let suffix = Uuid::new_v4().simple().to_string();
         let alice_id = format!("test-alice-{suffix}");
         let bob_id = format!("test-bob-{suffix}");
-        let alice_email = format!("alice-{suffix}@starward.io");
-        let bob_email = format!("bob-{suffix}@starward.io");
+        let alice_email = format!("alice-{suffix}@vesta.test");
+        let bob_email = format!("bob-{suffix}@vesta.test");
 
         let config = Config {
             host: "127.0.0.1".to_string(),
@@ -554,7 +554,7 @@ mod tests {
                         json!({
                             "vault_id": prod_id,
                             "title": "AWS Root",
-                            "username": "ops@starward.io",
+                            "username": "ops@vesta.test",
                             "password": "UltraSecret!Password99",
                             "url": "https://console.aws.amazon.com",
                             "category": "login",
@@ -637,7 +637,7 @@ mod tests {
 
         // 7. Concurrent first requests for a brand-new user create exactly one Personal vault
         let charlie_id = format!("test-charlie-{suffix}");
-        let charlie_email = format!("charlie-{suffix}@starward.io");
+        let charlie_email = format!("charlie-{suffix}@vesta.test");
         let charlie_token = make_token(&config.auth_secret, &charlie_id, &charlie_email, "Charlie");
 
         let (res_vaults, res_creds) = tokio::join!(
@@ -744,7 +744,7 @@ mod tests {
                             "fields": {
                                 "db_type": "postgresql",
                                 "port": "5432",
-                                "database_name": "starward_prod"
+                                "database_name": "vesta_prod"
                             },
                             "custom_fields": [
                                 { "field_type": "text", "label": "Domanda di sicurezza", "value": "Colore preferito?" },
@@ -781,7 +781,7 @@ mod tests {
                 .await
                 .unwrap();
         assert!(!raw_extra.0.is_empty());
-        assert!(!raw_extra.0.contains("starward_prod"));
+        assert!(!raw_extra.0.contains("vesta_prod"));
 
         // custom fields are encrypted at rest too
         let raw_custom: (String,) =
@@ -1171,7 +1171,7 @@ mod tests {
         let created_key = read_json(res).await;
         let api_key_id = created_key["api_key"]["id"].as_str().unwrap().to_string();
         let secret_key = created_key["secret_key"].as_str().unwrap().to_string();
-        assert!(secret_key.starts_with("sw_live_"));
+        assert!(secret_key.starts_with("ve_live_"));
 
         // Authenticate with Bearer API Key -> only sees scoped vault
         let res = app
@@ -1326,7 +1326,7 @@ mod tests {
 
         // 14. Groups: create group, share existing vault with group, create vault on behalf of group, dynamic membership
         let dave_id = format!("test-dave-{suffix}");
-        let dave_email = format!("dave-{suffix}@starward.io");
+        let dave_email = format!("dave-{suffix}@vesta.test");
         let dave_token = make_token(&config.auth_secret, &dave_id, &dave_email, "Dave");
 
         let res = app
@@ -1558,8 +1558,8 @@ mod tests {
         let suffix = Uuid::new_v4().simple().to_string();
         let admin_id = format!("test-sa-admin-{suffix}");
         let user_id = format!("test-sa-user-{suffix}");
-        let admin_email = format!("sa-admin-{suffix}@starward.io");
-        let user_email = format!("sa-user-{suffix}@starward.io");
+        let admin_email = format!("sa-admin-{suffix}@vesta.test");
+        let user_email = format!("sa-user-{suffix}@vesta.test");
 
         let config = Config {
             host: "127.0.0.1".to_string(),
@@ -1814,7 +1814,7 @@ mod tests {
             .as_str()
             .unwrap()
             .to_string();
-        assert!(key1_secret.starts_with("sw_sa_"));
+        assert!(key1_secret.starts_with("ve_sa_"));
 
         // 4. Service Account authenticates with Bearer & X-API-Key
         let res = app
@@ -2145,8 +2145,8 @@ mod tests {
         let suffix = Uuid::new_v4().simple().to_string();
         let owner_id = format!("test-imp-owner-{suffix}");
         let viewer_id = format!("test-imp-viewer-{suffix}");
-        let owner_email = format!("imp-owner-{suffix}@starward.io");
-        let viewer_email = format!("imp-viewer-{suffix}@starward.io");
+        let owner_email = format!("imp-owner-{suffix}@vesta.test");
+        let viewer_email = format!("imp-viewer-{suffix}@vesta.test");
 
         let config = Config {
             host: "127.0.0.1".to_string(),
@@ -2533,8 +2533,8 @@ mod tests {
         let suffix = Uuid::new_v4().simple().to_string();
         let alice_id = format!("test-mcp-alice-{suffix}");
         let bob_id = format!("test-mcp-bob-{suffix}");
-        let alice_email = format!("mcp-alice-{suffix}@starward.io");
-        let bob_email = format!("mcp-bob-{suffix}@starward.io");
+        let alice_email = format!("mcp-alice-{suffix}@vesta.test");
+        let bob_email = format!("mcp-bob-{suffix}@vesta.test");
 
         let config = Config {
             host: "127.0.0.1".to_string(),
@@ -2711,7 +2711,7 @@ mod tests {
         let created_ro = read_json(res).await;
         let ro_key_id = created_ro["mcp_key"]["id"].as_str().unwrap().to_string();
         let ro_secret = created_ro["secret_key"].as_str().unwrap().to_string();
-        assert!(ro_secret.starts_with("sw_mcp_"));
+        assert!(ro_secret.starts_with("ve_mcp_"));
 
         let res = app
             .clone()
@@ -2787,7 +2787,7 @@ mod tests {
             .as_str()
             .unwrap()
             .to_string();
-        assert!(rest_secret.starts_with("sw_live_"));
+        assert!(rest_secret.starts_with("ve_live_"));
 
         // List MCP keys hides secret and requires session auth
         let res = app
@@ -2939,7 +2939,7 @@ mod tests {
             Some("2025-06-18")
         );
         let init_json = read_json(res).await;
-        assert_eq!(init_json["result"]["serverInfo"]["name"], "starward-mcp");
+        assert_eq!(init_json["result"]["serverInfo"]["name"], "vesta-mcp");
 
         let res = app
             .clone()
@@ -3247,7 +3247,7 @@ mod tests {
                 "jsonrpc": "2.0",
                 "id": 18,
                 "method": "resources/read",
-                "params": { "uri": "starward://vaults" }
+                "params": { "uri": "vesta://vaults" }
             }),
         )
         .await;
@@ -3265,7 +3265,7 @@ mod tests {
                 "jsonrpc": "2.0",
                 "id": 19,
                 "method": "resources/read",
-                "params": { "uri": format!("starward://vaults/{infra_vault_id}/credentials") }
+                "params": { "uri": format!("vesta://vaults/{infra_vault_id}/credentials") }
             }),
         )
         .await;
@@ -3280,7 +3280,7 @@ mod tests {
                 "jsonrpc": "2.0",
                 "id": 20,
                 "method": "resources/read",
-                "params": { "uri": format!("starward://vaults/{alice_personal_id}/credentials") }
+                "params": { "uri": format!("vesta://vaults/{alice_personal_id}/credentials") }
             }),
         )
         .await;
@@ -3366,7 +3366,7 @@ mod tests {
         // A lazy pool never opens a connection: enough to exercise layers and
         // extractors that fail before touching the database.
         let db = PgPoolOptions::new()
-            .connect_lazy("postgres://127.0.0.1:1/starward_test")
+            .connect_lazy("postgres://127.0.0.1:1/vesta_test")
             .unwrap();
         let config = Config {
             host: "127.0.0.1".to_string(),
@@ -3426,7 +3426,7 @@ mod tests {
 
         let suffix = Uuid::new_v4().simple().to_string();
         let admin_id = format!("test-ip-admin-{suffix}");
-        let admin_email = format!("ip-admin-{suffix}@starward.io");
+        let admin_email = format!("ip-admin-{suffix}@vesta.test");
 
         let config = Config {
             host: "127.0.0.1".to_string(),
@@ -3501,7 +3501,7 @@ mod tests {
             .as_str()
             .unwrap()
             .to_string();
-        assert!(sa_key.starts_with("sw_sa_"));
+        assert!(sa_key.starts_with("ve_sa_"));
 
         let sa_request = |ip: Option<SocketAddr>| {
             let mut builder = Request::builder()
@@ -3542,7 +3542,7 @@ mod tests {
             .unwrap();
         assert_eq!(res.status(), StatusCode::OK);
 
-        // Behind a trusted proxy (STARWARD_TRUST_PROXY_HEADERS=true) the client
+        // Behind a trusted proxy (VESTA_TRUST_PROXY_HEADERS=true) the client
         // IP comes from X-Forwarded-For / X-Real-IP, not from the peer socket.
         let trusted_config = Config {
             trust_proxy_headers: true,

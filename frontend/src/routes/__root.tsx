@@ -47,22 +47,22 @@ const CSP_POLICY = [
 // browser tramite navigator.languages — funziona sia su Chrome sia su Firefox)
 // cosi' <html lang> e i contenuti non "flashano" nella lingua sbagliata.
 // `serverLang` e' la lingua usata dal server durante la SSR (da
-// Accept-Language): viene serializzata in window.__STARWARD_SERVER_LANGUAGE__
+// Accept-Language): viene serializzata in window.__VESTA_SERVER_LANGUAGE__
 // prima del caricamento dei bundle, cosi' il primo render client usa la stessa
 // lingua del markup server e l'hydration non fallisce (React error #418).
 const initialLoadScript = (serverLang: string) => `(() => {
-  window.__STARWARD_SERVER_LANGUAGE__ = ${JSON.stringify(serverLang)};
+  window.__VESTA_SERVER_LANGUAGE__ = ${JSON.stringify(serverLang)};
   const root = document.documentElement;
   root.classList.add('no-transitions');
   try {
-    const saved = localStorage.getItem('starward-theme');
+    const saved = localStorage.getItem('vesta-theme');
     const theme = saved === 'light' || saved === 'dark' || saved === 'sync-security' ? saved : 'dark';
     root.classList.toggle('dark', theme === 'dark' || theme === 'sync-security');
     root.classList.toggle('sync-security', theme === 'sync-security');
     root.dataset.theme = theme;
   } catch {}
   try {
-    const savedLang = localStorage.getItem('starward-language');
+    const savedLang = localStorage.getItem('vesta-language');
     let lang = savedLang === 'it' || savedLang === 'en' ? savedLang : null;
     if (!lang) {
       const nav = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);

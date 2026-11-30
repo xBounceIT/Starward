@@ -59,8 +59,8 @@ import { cn } from '@/lib/utils'
 import { isRecentlyAdded, type PasswordOptions } from '@/lib/vault-utils'
 import { t } from '@/lib/i18n'
 
-const LAST_ACCESSED_STORAGE_KEY = 'starward-last-accessed'
-const DETAIL_PANEL_WIDTH_STORAGE_KEY = 'starward-detail-panel-width'
+const LAST_ACCESSED_STORAGE_KEY = 'vesta-last-accessed'
+const DETAIL_PANEL_WIDTH_STORAGE_KEY = 'vesta-detail-panel-width'
 const DEFAULT_DETAIL_WIDTH = 430
 const MIN_DETAIL_WIDTH = 340
 const MAX_DETAIL_WIDTH = 920
@@ -762,7 +762,7 @@ function VaultWorkspace() {
                 ? t('vault.pannello-admin')
                 : selection.type === 'group' && activeGroup
                   ? t('vault.gruppo-v0', { v0: activeGroup.name })
-                  : t('vault.starward-vault')}
+                  : t('vault.vesta-vault')}
             </span>
           </div>
           {selection.type !== 'admin' && selection.type !== 'group' && (

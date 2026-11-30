@@ -7,7 +7,7 @@ export const Route = createFileRoute('/api/health')({
       GET: async () =>
         Response.json({
           status: 'ok',
-          service: 'starward-frontend',
+          service: 'vesta-frontend',
           version: APP_VERSION,
         }),
     },

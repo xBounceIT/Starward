@@ -885,7 +885,7 @@ export function ServiceAccountsSection({
               <KeyRound className="size-4.5 text-primary sync-security:text-[#ff9c00]" />
               {t('service-accounts-section.nuova-chiave-api')}</DialogTitle>
             <DialogDescription>
-              {t('service-accounts-section.genera-una-nuova-chiave-api')}<code>sw_sa_...</code>{t('service-accounts-section.per')}{' '}
+              {t('service-accounts-section.genera-una-nuova-chiave-api')}<code>ve_sa_...</code>{t('service-accounts-section.per')}{' '}
               <strong className="text-foreground">
                 {keyDialogAccount?.name}
               </strong>

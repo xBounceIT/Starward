@@ -381,13 +381,13 @@ async fn authenticate_api_key(
     state: &AppState,
     client_ip: Option<IpAddr>,
 ) -> Result<AuthenticatedUser, AppError> {
-    if raw_key.starts_with("sw_mcp_") {
+    if raw_key.starts_with("ve_mcp_") {
         return Err(AppError::Unauthorized(
-            "Le chiavi MCP (sw_mcp_...) sono valide esclusivamente sull'endpoint del server MCP (/api/mcp)"
+            "Le chiavi MCP (ve_mcp_...) sono valide esclusivamente sull'endpoint del server MCP (/api/mcp)"
                 .to_string(),
         ));
     }
-    if raw_key.starts_with("sw_sa_") {
+    if raw_key.starts_with("ve_sa_") {
         return authenticate_service_account_key(raw_key, state, client_ip).await;
     }
 
@@ -483,7 +483,7 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
     ) -> Result<Self, Self::Rejection> {
         // Resolve the client IP once: peer socket address by default, or the
         // leftmost X-Forwarded-For entry when running behind a trusted proxy
-        // (STARWARD_TRUST_PROXY_HEADERS=true). Used for SA IP allowlists.
+        // (VESTA_TRUST_PROXY_HEADERS=true). Used for SA IP allowlists.
         let peer_ip = parts
             .extensions
             .get::<ConnectInfo<SocketAddr>>()
@@ -525,7 +525,7 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
             .map(str::trim)
             .ok_or_else(|| AppError::Unauthorized("Schema Bearer non valido".to_string()))?;
 
-        if token.starts_with("sw_") {
+        if token.starts_with("ve_") {
             return authenticate_api_key(token, state, client_ip).await;
         }
 
@@ -560,8 +560,7 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
         let is_env_admin = state.config.is_admin_email(&email_normalized);
 
         // Sync user into the centralized vault directory, preserving custom user display names and resolving RBAC role
-        let synced_user: (String, Option<String>, String, bool) = sqlx::query_as(
-            r#"
+        let sync_user_sql = r#"
             INSERT INTO users (id, email, name, image, role, is_service_account, created_at, last_seen_at)
             VALUES (
                 $1,
@@ -588,16 +587,29 @@ impl FromRequestParts<AppState> for AuthenticatedUser {
                 END,
                 last_seen_at = EXCLUDED.last_seen_at
             RETURNING name, image, role, is_service_account
-            "#,
-        )
-        .bind(&claims.sub)
-        .bind(&email_normalized)
-        .bind(&fallback_name)
-        .bind(&claims.image)
-        .bind(now)
-        .bind(is_env_admin)
-        .fetch_one(&state.db)
-        .await?;
+            "#;
+        let sync_user = || {
+            sqlx::query_as(sync_user_sql)
+                .bind(&claims.sub)
+                .bind(&email_normalized)
+                .bind(&fallback_name)
+                .bind(&claims.image)
+                .bind(now)
+                .bind(is_env_admin)
+                .fetch_one(&state.db)
+        };
+        let synced_user: (String, Option<String>, String, bool) = match sync_user().await {
+            Err(ref error)
+                if error.as_database_error().and_then(|error| error.constraint())
+                    == Some("idx_users_email_lower") =>
+            {
+                // Another first request can win on the email index before
+                // the conflict on id is visible. Retry the same id upsert
+                // once: an email owned by a different id still fails.
+                sync_user().await?
+            }
+            result => result?,
+        };
 
         if synced_user.3 {
             return Err(AppError::Forbidden(
@@ -736,7 +748,7 @@ impl IntoResponse for McpAuthRejection {
         if is_unauthorized && response.status() == StatusCode::UNAUTHORIZED {
             response.headers_mut().insert(
                 WWW_AUTHENTICATE,
-                HeaderValue::from_static("Bearer realm=\"starward-mcp\""),
+                HeaderValue::from_static("Bearer realm=\"vesta-mcp\""),
             );
         }
         response
@@ -781,7 +793,7 @@ fn extract_mcp_raw_key(parts: &Parts) -> Result<String, AppError> {
             }
 
     Err(AppError::Unauthorized(
-        "Chiave MCP mancante o non valida. Usa una chiave MCP personale (sw_mcp_...) tramite Authorization: Bearer o X-API-Key."
+        "Chiave MCP mancante o non valida. Usa una chiave MCP personale (ve_mcp_...) tramite Authorization: Bearer o X-API-Key."
             .to_string(),
     ))
 }
@@ -890,16 +902,16 @@ impl FromRequestParts<AppState> for AuthenticatedMcpUser {
     ) -> Result<Self, Self::Rejection> {
         let raw_key = extract_mcp_raw_key(parts).map_err(McpAuthRejection)?;
 
-        if raw_key.starts_with("sw_live_") || raw_key.starts_with("sw_sa_") {
+        if raw_key.starts_with("ve_live_") || raw_key.starts_with("ve_sa_") {
             return Err(McpAuthRejection(AppError::Unauthorized(
-                "Le API Key REST e i Service Account non possono accedere al server MCP. Genera una chiave MCP dedicata (sw_mcp_...) nelle Impostazioni Utente."
+                "Le API Key REST e i Service Account non possono accedere al server MCP. Genera una chiave MCP dedicata (ve_mcp_...) nelle Impostazioni Utente."
                     .to_string(),
             )));
         }
 
-        if !raw_key.starts_with("sw_mcp_") {
+        if !raw_key.starts_with("ve_mcp_") {
             return Err(McpAuthRejection(AppError::Unauthorized(
-                "Chiave MCP mancante o non valida. Usa una chiave MCP personale (sw_mcp_...) tramite Authorization: Bearer o X-API-Key."
+                "Chiave MCP mancante o non valida. Usa una chiave MCP personale (ve_mcp_...) tramite Authorization: Bearer o X-API-Key."
                     .to_string(),
             )));
         }
@@ -917,7 +929,7 @@ mod tests {
     fn sample_user(api_key: Option<ApiKeyAuthContext>) -> AuthenticatedUser {
         AuthenticatedUser {
             id: "user-1".to_string(),
-            email: "alice@starward.io".to_string(),
+            email: "alice@vesta.test".to_string(),
             name: "Alice".to_string(),
             image: None,
             role: "user".to_string(),
@@ -935,7 +947,7 @@ mod tests {
     ) -> AuthenticatedUser {
         AuthenticatedUser {
             id: "user-1".to_string(),
-            email: "alice@starward.io".to_string(),
+            email: "alice@vesta.test".to_string(),
             name: "Alice".to_string(),
             image: None,
             role: role.to_string(),
@@ -945,7 +957,7 @@ mod tests {
             mcp_key: Some(McpKeyAuthContext {
                 id: "mcp-key-1".to_string(),
                 name: "Claude Code".to_string(),
-                key_prefix: "sw_mcp_123456789".to_string(),
+                key_prefix: "ve_mcp_123456789".to_string(),
                 permission: permission.to_string(),
                 vault_ids: vault_ids.into_iter().map(String::from).collect(),
             }),
@@ -959,7 +971,7 @@ mod tests {
     ) -> AuthenticatedUser {
         AuthenticatedUser {
             id: "sa_1".to_string(),
-            email: "sa-deploy-1234@service.starward.local".to_string(),
+            email: "sa-deploy-1234@service.vesta.local".to_string(),
             name: "Deploy Bot".to_string(),
             image: None,
             role: "user".to_string(),

@@ -19,7 +19,7 @@ fn main() {
         .or_else(git_tag_version)
         .unwrap_or_else(|| env!("CARGO_PKG_VERSION").to_string());
 
-    println!("cargo:rustc-env=STARWARD_APP_VERSION={version}");
+    println!("cargo:rustc-env=VESTA_APP_VERSION={version}");
 }
 
 fn git_tag_version() -> Option<String> {

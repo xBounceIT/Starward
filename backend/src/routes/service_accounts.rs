@@ -125,7 +125,7 @@ fn generate_service_account_email(name: &str, sa_id: &str) -> String {
         .into_iter()
         .rev()
         .collect();
-    format!("sa-{slug}-{suffix}@service.starward.local")
+    format!("sa-{slug}-{suffix}@service.vesta.local")
 }
 
 async fn validate_selectable_vault_ids(
@@ -952,7 +952,7 @@ mod tests {
     fn generates_clean_service_account_email() {
         let email = generate_service_account_email("CI/CD GitHub Prod!", "sa_12345678-90ab-cdef");
         assert!(email.starts_with("sa-ci-cd-github-prod-"));
-        assert!(email.ends_with("@service.starward.local"));
+        assert!(email.ends_with("@service.vesta.local"));
         assert!(!email.contains(' '));
         assert!(!email.contains('!'));
     }
@@ -961,6 +961,6 @@ mod tests {
     fn generates_fallback_slug_when_name_has_only_symbols() {
         let email = generate_service_account_email("!!!", "sa_abcdef12345678");
         assert!(email.starts_with("sa-bot-"));
-        assert!(email.ends_with("@service.starward.local"));
+        assert!(email.ends_with("@service.vesta.local"));
     }
 }

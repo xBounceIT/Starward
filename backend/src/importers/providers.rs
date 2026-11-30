@@ -1430,7 +1430,7 @@ fn psono_parse_item(item: &Value, path: &str) -> Option<RawImportItem> {
         })
         .unwrap_or_default();
 
-    // Psono custom fields ({ name, value, type? }) -> Starward custom fields
+    // Psono custom fields ({ name, value, type? }) -> Vesta custom fields
     let custom_fields: Vec<CustomField> = item
         .get("custom_fields")
         .and_then(Value::as_array)

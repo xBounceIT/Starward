@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test'
 
-const frontendPort = process.env.STARWARD_E2E_FRONTEND_PORT
-const backendPort = process.env.STARWARD_E2E_BACKEND_PORT
+const frontendPort = process.env.VESTA_E2E_FRONTEND_PORT
+const backendPort = process.env.VESTA_E2E_BACKEND_PORT
 if (!frontendPort || !backendPort) {
   throw new Error('Run pnpm test:e2e or pnpm test:stack to provision the isolated test stack.')
 }
@@ -16,7 +16,7 @@ export default defineConfig({
   use: {
     baseURL: frontend,
     locale: 'en-US',
-    launchOptions: { executablePath: process.env.STARWARD_TEST_CHROMIUM },
+    launchOptions: { executablePath: process.env.VESTA_TEST_CHROMIUM },
     trace: 'off', // Passwords and credentials are deliberately never captured.
   },
   webServer: [

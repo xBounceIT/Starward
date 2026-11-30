@@ -1,20 +1,22 @@
+name: vesta
+
 services:
   postgres:
     image: postgres:19-alpine
-    container_name: starward-postgres
+    container_name: vesta-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-starward}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-starward}
-      POSTGRES_DB: ${POSTGRES_DB:-starward}
+      POSTGRES_USER: ${POSTGRES_USER:-vesta}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vesta}
+      POSTGRES_DB: ${POSTGRES_DB:-vesta}
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
-      - starward_pgdata:/var/lib/postgresql
+      - vesta_pgdata:/var/lib/postgresql
     networks:
-      - starward-net
+      - vesta-net
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-starward} -d ${POSTGRES_DB:-starward}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vesta} -d ${POSTGRES_DB:-vesta}"]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -25,7 +27,7 @@ services:
       dockerfile: Dockerfile
       args:
         APP_VERSION: ${APP_VERSION:-0.0.0-dev}
-    container_name: starward-backend
+    container_name: vesta-backend
     restart: unless-stopped
     depends_on:
       postgres:
@@ -36,20 +38,20 @@ services:
       # Dev compose: dev mode is enabled so the dev-default secrets below are
       # accepted. Production (docker-compose.prod.yml) never sets this and
       # requires explicit secrets instead.
-      STARWARD_DEV_MODE: "true"
-      DATABASE_URL: postgres://${POSTGRES_USER:-starward}:${POSTGRES_PASSWORD:-starward}@postgres:5432/${POSTGRES_DB:-starward}
-      STARWARD_AUTH_SECRET: ${STARWARD_AUTH_SECRET:-dev-starward-auth-secret-change-in-production-32chars}
-      STARWARD_MASTER_KEY: ${STARWARD_MASTER_KEY:-dev-starward-master-key-change-in-production-32chars}
+      VESTA_DEV_MODE: "true"
+      DATABASE_URL: postgres://${POSTGRES_USER:-vesta}:${POSTGRES_PASSWORD:-vesta}@postgres:5432/${POSTGRES_DB:-vesta}
+      VESTA_AUTH_SECRET: ${VESTA_AUTH_SECRET:-dev-vesta-auth-secret-change-in-production-32chars}
+      VESTA_MASTER_KEY: ${VESTA_MASTER_KEY:-dev-vesta-master-key-change-in-production-32chars}
       CORS_ORIGIN: ${BETTER_AUTH_URL:-http://0.0.0.0:3000}
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}
-      RUST_LOG: ${RUST_LOG:-starward_backend=info,tower_http=info}
+      RUST_LOG: ${RUST_LOG:-vesta_backend=info,tower_http=info}
       # Only behind a reverse proxy that overwrites X-Forwarded-For (real client
       # IP for Service Account IP allowlists):
-      STARWARD_TRUST_PROXY_HEADERS: ${STARWARD_TRUST_PROXY_HEADERS:-false}
+      VESTA_TRUST_PROXY_HEADERS: ${VESTA_TRUST_PROXY_HEADERS:-false}
     ports:
       - "0.0.0.0:${BACKEND_PORT:-8080}:8080"
     networks:
-      - starward-net
+      - vesta-net
     healthcheck:
       test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/health"]
       interval: 10s
@@ -63,7 +65,7 @@ services:
       dockerfile: Dockerfile
       args:
         APP_VERSION: ${APP_VERSION:-0.0.0-dev}
-    container_name: starward-frontend
+    container_name: vesta-frontend
     restart: unless-stopped
     depends_on:
       postgres:
@@ -74,12 +76,12 @@ services:
       NODE_ENV: production
       HOST: 0.0.0.0
       PORT: 3000
-      STARWARD_DEV_MODE: "true"
+      VESTA_DEV_MODE: "true"
       BETTER_AUTH_URL: ${BETTER_AUTH_URL:-http://0.0.0.0:3000}
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:-dev-better-auth-secret-change-in-production-32chars}
-      DATABASE_URL: postgres://${POSTGRES_USER:-starward}:${POSTGRES_PASSWORD:-starward}@postgres:5432/${POSTGRES_DB:-starward}
+      DATABASE_URL: postgres://${POSTGRES_USER:-vesta}:${POSTGRES_PASSWORD:-vesta}@postgres:5432/${POSTGRES_DB:-vesta}
       RUST_BACKEND_URL: http://backend:8080
-      STARWARD_AUTH_SECRET: ${STARWARD_AUTH_SECRET:-dev-starward-auth-secret-change-in-production-32chars}
+      VESTA_AUTH_SECRET: ${VESTA_AUTH_SECRET:-dev-vesta-auth-secret-change-in-production-32chars}
       SSO_OIDC_NAME: ${SSO_OIDC_NAME:-SSO Aziendale (OIDC)}
       SSO_OIDC_CLIENT_ID: ${SSO_OIDC_CLIENT_ID:-}
       SSO_OIDC_CLIENT_SECRET: ${SSO_OIDC_CLIENT_SECRET:-}
@@ -94,7 +96,7 @@ services:
     ports:
       - "0.0.0.0:${FRONTEND_PORT:-3000}:3000"
     networks:
-      - starward-net
+      - vesta-net
     healthcheck:
       test:
         [
@@ -109,8 +111,8 @@ services:
       retries: 5
 
 networks:
-  starward-net:
+  vesta-net:
     driver: bridge
 
 volumes:
-  starward_pgdata:
+  vesta_pgdata:

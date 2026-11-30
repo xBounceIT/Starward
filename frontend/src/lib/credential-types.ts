@@ -622,7 +622,7 @@ export const CREDENTIAL_CATEGORY_CONFIGS: Record<
         key: 'database_name',
         storage: 'extra',
         get label() { return t('credential-types.nome-database') },
-        get placeholder() { return t('credential-types.es-starward-prod') },
+        get placeholder() { return t('credential-types.es-vesta-prod') },
         type: 'text',
         mono: true,
         colSpan: 1,

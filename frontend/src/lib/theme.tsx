@@ -24,7 +24,7 @@ interface ThemeContextValue {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null)
 
-const STORAGE_KEY = 'starward-theme'
+const STORAGE_KEY = 'vesta-theme'
 
 function isValidTheme(value: string | null): value is Theme {
   return value === 'light' || value === 'dark' || value === 'sync-security'

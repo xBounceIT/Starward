@@ -5,7 +5,7 @@ import { genericOAuth } from 'better-auth/plugins'
 import { tanstackStartCookies } from 'better-auth/tanstack-start'
 import { Pool } from 'pg'
 
-const DEV_DATABASE_URL = 'postgres://starward:starward@127.0.0.1:5432/starward'
+const DEV_DATABASE_URL = 'postgres://vesta:vesta@127.0.0.1:5432/vesta'
 
 function resolveConnectionString(): string {
   const raw = process.env.AUTH_DATABASE_URL?.trim() || process.env.DATABASE_URL?.trim()
@@ -13,7 +13,7 @@ function resolveConnectionString(): string {
   if (isDevMode()) return DEV_DATABASE_URL
   throw new Error(
     'AUTH_DATABASE_URL or DATABASE_URL must be set to a non-default value in production. ' +
-      'Set STARWARD_DEV_MODE=true for local development.',
+      'Set VESTA_DEV_MODE=true for local development.',
   )
 }
 
@@ -101,20 +101,20 @@ function resolveAuthBaseURL(): BetterAuthOptions['baseURL'] {
   } catch {
     throw new Error(
       `BETTER_AUTH_URL must be a valid URL in production (got "${raw}"). ` +
-        'Set STARWARD_DEV_MODE=true for local development.',
+        'Set VESTA_DEV_MODE=true for local development.',
     )
   }
   if (!process.env.BETTER_AUTH_URL?.trim() || isWildcardBindHost(parsed.hostname)) {
     throw new Error(
       'BETTER_AUTH_URL must be set to an explicit origin (not 0.0.0.0/::) in production, ' +
-        'e.g. https://vault.example.com. Set STARWARD_DEV_MODE=true for local development.',
+        'e.g. https://vault.example.com. Set VESTA_DEV_MODE=true for local development.',
     )
   }
   return raw
 }
 
 export const auth = betterAuth({
-  appName: 'Starward',
+  appName: 'Vesta',
   baseURL: resolveAuthBaseURL(),
   secret: requireProdEnv(
     'BETTER_AUTH_SECRET',
