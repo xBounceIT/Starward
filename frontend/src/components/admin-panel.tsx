@@ -1281,7 +1281,7 @@ export function AdminPanel({
               <div className="flex size-8 shrink-0 items-center justify-center bg-muted text-foreground rounded-full sync-security:bg-[#ff9c00] sync-security:text-[#1a2c4b]">
                 <ShieldCheck className="size-4.5" />
               </div>
-              <h2 className="truncate font-bold text-lg tracking-normal">
+              <h2 className="truncate font-serif text-2xl font-semibold leading-tight">
                 {t('admin-panel.pannello-admin')}</h2>
             </div>
             <p className="mt-1 truncate pl-10 text-xs text-muted-foreground">

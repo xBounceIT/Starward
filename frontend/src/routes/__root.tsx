@@ -34,8 +34,8 @@ const NO_TRANSITIONS_STYLE =
 const CSP_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",
@@ -96,19 +96,7 @@ export const Route = createRootRoute({
         { httpEquiv: 'Content-Security-Policy', content: CSP_POLICY },
         { name: 'referrer', content: 'strict-origin-when-cross-origin' },
       ],
-      links: [
-        { rel: 'preconnect', href: 'https://fonts.googleapis.com' },
-        {
-          rel: 'preconnect',
-          href: 'https://fonts.gstatic.com',
-          crossOrigin: 'anonymous',
-        },
-        { rel: 'stylesheet', href: appCss },
-        {
-          rel: 'stylesheet',
-          href: 'https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,slnt,wght@6..144,-10..0,1..1000&display=swap',
-        },
-      ],
+      links: [{ rel: 'stylesheet', href: appCss }],
       styles: [{ children: NO_TRANSITIONS_STYLE }],
     }
   },

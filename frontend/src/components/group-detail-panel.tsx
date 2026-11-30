@@ -219,7 +219,7 @@ export function GroupDetailPanel({
               >
                 <Users className="size-4.5" />
               </div>
-              <h2 className="truncate text-xl font-bold tracking-tight">
+              <h2 className="truncate font-serif text-2xl font-semibold leading-tight">
                 {group.name}
               </h2>
               {group.my_role === 'owner' ? (

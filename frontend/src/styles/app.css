@@ -4,14 +4,32 @@
 @custom-variant dark (&:is(.dark *, .sync-security *));
 @custom-variant sync-security (&:is(.sync-security *));
 
+@font-face {
+  font-family: 'Source Sans 3';
+  src: url('../assets/fonts/source-sans-3-3.052.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 200 900;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url('../assets/fonts/source-serif-4-4.005-semibold.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
 @theme static {
-  --font-google-sans-flex: 'Google Sans Flex', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-vesta-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  --font-vesta-serif: 'Source Serif 4', ui-serif, Georgia, serif;
+  --font-vesta-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 }
 
 @theme inline {
-  --font-sans: var(--font-google-sans-flex);
-  --font-serif: var(--font-google-sans-flex);
-  --font-mono: var(--font-google-sans-flex);
+  --font-sans: var(--font-vesta-sans);
+  --font-serif: var(--font-vesta-serif);
+  --font-mono: var(--font-vesta-mono);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -53,81 +71,78 @@
 
 :root {
   --radius: 0.5rem;
-  --font-sans: var(--font-google-sans-flex);
-  --font-serif: var(--font-google-sans-flex);
-  --font-mono: var(--font-google-sans-flex);
-  --background: #faf9f5;
-  --foreground: #141413;
-  --card: #fffdf8;
-  --card-foreground: #141413;
-  --popover: #fffdf8;
-  --popover-foreground: #141413;
-  --primary: #d97757;
-  --brand-ink: #9b4b35;
-  --primary-outline: #9b4b35;
-  --primary-foreground: #141413;
-  --secondary: #e8e6dc;
-  --secondary-foreground: #141413;
-  --muted: #f0eee7;
-  --muted-foreground: #625e55;
-  --accent: #f2e1d9;
-  --accent-foreground: #763d2f;
+  --background: #f6f2ec;
+  --foreground: #241e1a;
+  --card: #fcfaf6;
+  --card-foreground: #241e1a;
+  --popover: #fcfaf6;
+  --popover-foreground: #241e1a;
+  --primary: #ddd0c2;
+  --brand-ink: #6d5f54;
+  --primary-outline: #6d5f54;
+  --primary-foreground: #241e1a;
+  --secondary: #eee7de;
+  --secondary-foreground: #3a312b;
+  --muted: #eee7de;
+  --muted-foreground: #63554c;
+  --accent: #e9dfd4;
+  --accent-foreground: #50443c;
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #dedbd0;
-  --input: #8d897d;
-  --ring: #9b4b35;
+  --border: #ded4c9;
+  --input: #8c7c70;
+  --ring: #6d5f54;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: #f3f1e9;
-  --sidebar-foreground: #141413;
-  --sidebar-primary: #d97757;
-  --sidebar-primary-foreground: #141413;
-  --sidebar-accent: #f2e1d9;
-  --sidebar-accent-foreground: #763d2f;
-  --sidebar-border: #dedbd0;
-  --sidebar-ring: #9b4b35;
+  --sidebar: #f0e9e0;
+  --sidebar-foreground: #241e1a;
+  --sidebar-primary: #ddd0c2;
+  --sidebar-primary-foreground: #241e1a;
+  --sidebar-accent: #e9dfd4;
+  --sidebar-accent-foreground: #50443c;
+  --sidebar-border: #ded4c9;
+  --sidebar-ring: #6d5f54;
   color-scheme: light;
 }
 
 .dark {
-  --background: #141413;
-  --foreground: #faf9f5;
-  --card: #1f1f1c;
-  --card-foreground: #faf9f5;
-  --popover: #282722;
-  --popover-foreground: #faf9f5;
-  --primary: #d97757;
-  --brand-ink: #efa88f;
-  --primary-outline: #d97757;
-  --primary-foreground: #141413;
-  --secondary: #302f2a;
-  --secondary-foreground: #faf9f5;
-  --muted: #282722;
-  --muted-foreground: #b0aea5;
-  --accent: #372b25;
-  --accent-foreground: #f4c9b9;
+  --background: #1b1714;
+  --foreground: #f4ede4;
+  --card: #262220;
+  --card-foreground: #f4ede4;
+  --popover: #2b2623;
+  --popover-foreground: #f4ede4;
+  --primary: #a49284;
+  --brand-ink: #bdaa98;
+  --primary-outline: #a49284;
+  --primary-foreground: #211b18;
+  --secondary: #332c27;
+  --secondary-foreground: #f4ede4;
+  --muted: #302925;
+  --muted-foreground: #c2b4a8;
+  --accent: #3a312b;
+  --accent-foreground: #e5d4c5;
   --destructive: oklch(0.704 0.191 22.216);
   --destructive-foreground: oklch(0.985 0 0);
-  --border: #3f3c35;
-  --input: #807b6e;
-  --ring: #d97757;
+  --border: #49403a;
+  --input: #827267;
+  --ring: #bdaa98;
   --chart-1: oklch(0.488 0.243 264.376);
   --chart-2: oklch(0.696 0.17 162.48);
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: #191918;
-  --sidebar-foreground: #faf9f5;
-  --sidebar-primary: #d97757;
-  --sidebar-primary-foreground: #141413;
-  --sidebar-accent: #372b25;
-  --sidebar-accent-foreground: #f4c9b9;
-  --sidebar-border: #3f3c35;
-  --sidebar-ring: #d97757;
+  --sidebar: #211b18;
+  --sidebar-foreground: #f4ede4;
+  --sidebar-primary: #a49284;
+  --sidebar-primary-foreground: #211b18;
+  --sidebar-accent: #3a312b;
+  --sidebar-accent-foreground: #e5d4c5;
+  --sidebar-border: #49403a;
+  --sidebar-ring: #bdaa98;
   color-scheme: dark;
 }
 
@@ -211,9 +226,8 @@
     @apply bg-background text-foreground;
   }
 
-  /* Google Sans Flex typography shared by every theme */
   body {
-    font-family: var(--font-google-sans-flex);
+    font-family: var(--font-vesta-sans);
     font-optical-sizing: auto;
   }
 
@@ -224,7 +238,7 @@
   [data-slot="alert-dialog-title"],
   [data-slot="card-title"],
   [data-slot="sheet-title"] {
-    font-family: var(--font-google-sans-flex);
+    font-family: var(--font-vesta-sans);
     letter-spacing: normal;
   }
 
@@ -258,7 +272,7 @@
 }
 
 [data-slot="sidebar-group-label"] {
-  font-family: var(--font-google-sans-flex);
+  font-family: var(--font-vesta-sans);
   font-size: 0.6875rem;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -273,7 +287,7 @@
   font-weight: 700;
 }
 
-/* Keep the clay action recognizable on pale surfaces. */
+/* Keep the stone-toned action recognizable on pale surfaces. */
 :root:not(.sync-security) [data-slot="button"][data-variant="default"] {
   border: 1px solid var(--primary-outline);
 }
@@ -411,6 +425,8 @@
 
 @layer components {
   .vesta-login {
+    /* Match the sampled shadow beneath the portrait crop. */
+    --login-backdrop: #1b1714;
     display: grid;
     isolation: isolate;
     min-height: 100svh;
@@ -418,7 +434,7 @@
     justify-items: center;
     align-content: start;
     padding: clamp(9rem, 34svh, 18rem) 1rem 2rem;
-    background: #141413;
+    background: var(--login-backdrop);
   }
 
   .vesta-login::before {
@@ -429,7 +445,7 @@
     height: min(58svh, 31rem);
     pointer-events: none;
     background:
-      linear-gradient(to bottom, transparent 48%, #141413 100%),
+      linear-gradient(to bottom, transparent 48%, var(--login-backdrop) 100%),
       url("../assets/vesta-login.webp") 18% top / cover no-repeat;
   }
 

@@ -37,14 +37,13 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 }
 
-// CSP allows the app's own assets plus the Google Fonts stylesheets/fonts it
-// links, and inline script/style (the SSR bootstrap script and theme init).
+// CSP allows same-origin assets and inline script/style used by the SSR bootstrap.
 // Everything else is locked to 'self'.
 const CSP_POLICY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' data: https://fonts.gstatic.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self'",
   "img-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",

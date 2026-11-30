@@ -19,7 +19,12 @@ for (const language of languages) {
       await page.goto('/login', { waitUntil: 'domcontentloaded' })
       await expect(page).toHaveTitle('Vesta — Password Manager')
       await expect(page.getByText('Vesta', { exact: true })).toBeVisible()
-      await expect(page.getByText(language.title, { exact: true })).toBeVisible()
+      await expect(page.getByRole('heading', { level: 1, name: language.title })).toBeVisible()
+      const loadedFonts = await page.evaluate(async () => {
+        await document.fonts.ready
+        return [...document.fonts].filter((face) => face.status === 'loaded').map((face) => face.family)
+      })
+      expect(loadedFonts).toEqual(expect.arrayContaining(['Source Serif 4', 'Source Sans 3']))
       await expect(page.locator('html')).toHaveAttribute('lang', language.lang)
 
       // Visible tab/form state proves the SSR page is interactive after hydration.
