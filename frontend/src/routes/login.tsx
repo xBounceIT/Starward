@@ -113,19 +113,18 @@ function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-svh flex-col items-center justify-center bg-muted/40 p-6 sync-security:bg-[#000c20] sync-security:bg-[radial-gradient(ellipse_at_top,rgba(26,44,75,0.45),#000c20_65%)] md:p-10">
-      <div className="flex w-full max-w-sm flex-col gap-6">
-        <div className="flex items-center gap-2.5 self-center font-medium">
-          <div className="flex items-center justify-center bg-primary text-primary-foreground size-8 rounded-full sync-security:bg-[#ff9c00] sync-security:text-[#1a2c4b]">
-            <ShieldCheck className="size-4.5" />
+    <main className="vesta-login">
+      <div className="vesta-login-panel flex w-full max-w-sm flex-col gap-4">
+        <div className="vesta-login-wordmark flex items-center gap-2.5 self-center rounded-full px-3 py-1.5">
+          <div className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <ShieldCheck className="size-4" aria-hidden="true" />
           </div>
-          <span className="font-sans text-lg font-semibold tracking-normal">
-            {t('login.vesta')}</span>
+          <span className="font-sans text-lg font-semibold">{t('login.vesta')}</span>
         </div>
 
-        <Card className="sync-security:border-white/20 border-t-2 sync-security:border-t-[#ff9c00]">
+        <Card className="border-t-2 border-t-primary/60 shadow-xl">
           <CardHeader className="text-center">
-            <CardTitle className="text-lg sync-security:text-[#ff9c00]">
+            <CardTitle className="text-lg">
               {t('login.accedi-al-tuo-vault')}</CardTitle>
             <CardDescription>
               {ssoProviders.length > 0
@@ -256,6 +255,6 @@ function LoginPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </main>
   )
 }
