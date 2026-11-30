@@ -1,0 +1,59 @@
+name: Test stack
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: starward-test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: frontend
+    services:
+      postgres:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: starward
+          POSTGRES_PASSWORD: disposable-ci-only
+          POSTGRES_DB: postgres
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U starward -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.25.0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: frontend/pnpm-lock.yaml
+      - name: Install locked frontend dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Install Chromium and system dependencies
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Select stable Rust toolchain
+        run: rustup toolchain install stable --profile minimal && rustup default stable
+      - name: Typecheck
+        run: pnpm typecheck
+      - name: Rust, PostgreSQL, and browser checks
+        env:
+          STARWARD_TEST_POSTGRES_URL: postgres://starward:disposable-ci-only@127.0.0.1:${{ job.services.postgres.ports[5432] }}/postgres
+        run: pnpm test:stack
