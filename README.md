@@ -90,6 +90,9 @@ docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d
 ```
 
+Per proteggere le connessioni a PostgreSQL, segui la procedura per il
+[TLS ibrido verso PostgreSQL](#tls-ibrido-verso-postgresql).
+
 ## Release automatiche tramite tag (`vX.Y.Z`)
 
 Non è necessario aprire PR per il bump della versione: `Cargo.toml` e `package.json` mantengono `0.0.0-dev` e la versione dell'app (esposta su UI, log di avvio, `/api/health` e metadati OCI delle immagini Docker) viene derivata automaticamente dal tag Git spinto:
@@ -150,13 +153,17 @@ ricevono solo il file della CA in sola lettura.
 docker compose -f docker-compose.yml -f docker-compose.database-tls.yml up --build -d
 ```
 
-Per usare `docker-compose.prod.yml`, seleziona un'immagine backend che
-includa SQLx con rustls/AWS-LC e un'immagine frontend Node.js 24 con OpenSSL
-3.5 o successivo. Anche gli strumenti esterni che usano la porta PostgreSQL
-pubblicata devono supportare TLS 1.3 e lo stesso gruppo. Per un server o un
-pooler esterno, la configurazione dei gruppi e dei certificati dipende dal
-gestore di ogni endpoint. `DATABASE_URL` configura SQLx e
-`AUTH_DATABASE_URL` (o `DATABASE_URL`) configura il client di Better Auth.
+Per usare TLS ibrido con le immagini GHCR, esegui Compose da un checkout del
+repository che contenga `docker-compose.prod.yml`, `docker-compose.database-tls.yml`
+e `postgres/pg_hba.tls.conf`. La GitHub Release allega solo `docker-compose.prod.yml`.
+Passa entrambi i file Compose con `-f` e seleziona un'immagine backend che includa
+SQLx con rustls/AWS-LC e un'immagine frontend Node.js 24 con OpenSSL 3.5 o successivo.
+
+Anche gli strumenti esterni che usano la porta PostgreSQL pubblicata devono
+supportare TLS 1.3 e lo stesso gruppo. Per un server o un pooler esterno, la
+configurazione dei gruppi e dei certificati dipende dal gestore di ogni endpoint.
+`DATABASE_URL` configura SQLx e `AUTH_DATABASE_URL` (o `DATABASE_URL`) configura
+il client di Better Auth.
 
 ## Sviluppo locale (senza container per app)
 
