@@ -346,12 +346,12 @@ pub fn generate_totp_now(credential_id: &str, config: &TotpConfig) -> TotpCodeDt
 mod tests {
     use super::*;
 
-    fn rfc_config(secret_bytes: &[u8], algorithm: OtpAlgorithm) -> TotpConfig {
+    fn rfc_config(secret_bytes: &[u8], algorithm: OtpAlgorithm, digits: u32) -> TotpConfig {
         TotpConfig {
             secret_base32: String::new(),
             secret_bytes: secret_bytes.to_vec(),
             algorithm,
-            digits: 8,
+            digits,
             period: 30,
             issuer: None,
             label: None,
@@ -375,21 +375,30 @@ mod tests {
         ];
 
         for &(ts, expected_sha1, expected_sha256, expected_sha512) in cases {
-            assert_eq!(
-                generate_totp_at(&rfc_config(sha1_secret, OtpAlgorithm::Sha1), ts).code,
-                expected_sha1,
-                "SHA1 mismatch at ts={ts}"
-            );
-            assert_eq!(
-                generate_totp_at(&rfc_config(sha256_secret, OtpAlgorithm::Sha256), ts).code,
-                expected_sha256,
-                "SHA256 mismatch at ts={ts}"
-            );
-            assert_eq!(
-                generate_totp_at(&rfc_config(sha512_secret, OtpAlgorithm::Sha512), ts).code,
-                expected_sha512,
-                "SHA512 mismatch at ts={ts}"
-            );
+            for (secret, algorithm, expected) in [
+                (sha1_secret.as_slice(), OtpAlgorithm::Sha1, expected_sha1),
+                (
+                    sha256_secret.as_slice(),
+                    OtpAlgorithm::Sha256,
+                    expected_sha256,
+                ),
+                (
+                    sha512_secret.as_slice(),
+                    OtpAlgorithm::Sha512,
+                    expected_sha512,
+                ),
+            ] {
+                // Appendix B prints eight digits. Shorter codes use the same
+                // dynamic truncation followed by modulo 10^digits.
+                for digits in 6..=8 {
+                    assert_eq!(
+                        generate_totp_at(&rfc_config(secret, algorithm, digits), ts).code,
+                        &expected[8 - digits as usize..],
+                        "{} mismatch at ts={ts}, digits={digits}",
+                        algorithm.as_str(),
+                    );
+                }
+            }
         }
     }
 
