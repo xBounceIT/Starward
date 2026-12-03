@@ -118,9 +118,11 @@ certificato. La porta del frontend serve HTTPS quando l'opzione è attiva.
 Mantieni la configurazione Compose abituale se un reverse proxy esterno
 termina TLS. In quel caso il gruppo negoziato dipende dal proxy. La modalità
 HTTPS diretta usa l'indirizzo del peer connesso per l'inoltro al backend.
-Abilita `VESTA_TRUST_PROXY_HEADERS` solo se il backend è raggiungibile
-esclusivamente dal frontend fidato. I collegamenti interni al backend e a
-PostgreSQL seguono la configurazione esistente.
+L'overlay rimuove la pubblicazione della porta del backend sull'host. Usa
+`VESTA_TRUST_PROXY_HEADERS=true` per gli allowlist IP solo se il backend è
+raggiungibile esclusivamente da servizi fidati. Il frontend continua a
+raggiungere il backend tramite la rete Compose. I collegamenti a PostgreSQL
+seguono la configurazione esistente.
 
 ## Release automatiche tramite tag (`vX.Y.Z`)
 

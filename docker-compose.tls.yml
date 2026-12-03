@@ -1,4 +1,6 @@
 services:
+  backend:
+    ports: !reset []
   frontend:
     healthcheck:
       test: ["CMD", "node", "healthcheck.mjs"]
