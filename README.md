@@ -129,6 +129,35 @@ docker compose down
 
 ---
 
+### TLS ibrido verso PostgreSQL
+
+Per una nuova installazione con PostgreSQL gestito da Compose, aggiungi
+`docker-compose.database-tls.yml`. PostgreSQL accetta connessioni TCP solo
+con TLS 1.3 e il gruppo `X25519MLKEM768`. Entrambi i client verificano
+la CA e il nome `postgres` con `sslmode=verify-full`. L'autenticazione TLS
+continua a usare certificati X.509 e l'accesso al database usa SCRAM.
+
+Imposta `POSTGRES_PASSWORD` su una password compatibile con un URL,
+`VESTA_DB_TLS_DIR` sulla directory contenente `fullchain.pem` e `privkey.pem`,
+e `VESTA_DB_CA_FILE` sul file PEM della CA attendibile. Il certificato del
+server deve includere il SAN DNS `postgres`. Il processo PostgreSQL deve
+poter leggere la directory e il certificato. La chiave privata deve
+appartenere all'utente PostgreSQL del container con permessi `0600`, oppure
+a root con permessi `0640` e il gruppo PostgreSQL del container. I client
+ricevono solo il file della CA in sola lettura.
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.database-tls.yml up --build -d
+```
+
+Per usare `docker-compose.prod.yml`, seleziona un'immagine backend che
+includa SQLx con rustls/AWS-LC e un'immagine frontend Node.js 24 con OpenSSL
+3.5 o successivo. Anche gli strumenti esterni che usano la porta PostgreSQL
+pubblicata devono supportare TLS 1.3 e lo stesso gruppo. Per un server o un
+pooler esterno, la configurazione dei gruppi e dei certificati dipende dal
+gestore di ogni endpoint. `DATABASE_URL` configura SQLx e
+`AUTH_DATABASE_URL` (o `DATABASE_URL`) configura il client di Better Auth.
+
 ## Sviluppo locale (senza container per app)
 
 ### Prerequisiti

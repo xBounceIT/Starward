@@ -1,0 +1,44 @@
+x-vesta-db-client: &vesta-db-client
+  environment:
+    DATABASE_URL: "postgres://${POSTGRES_USER:-vesta}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required for database TLS}@postgres:5432/${POSTGRES_DB:-vesta}?sslmode=verify-full&sslrootcert=/run/vesta-db-ca.pem"
+  volumes:
+    - type: bind
+      source: ${VESTA_DB_CA_FILE:?VESTA_DB_CA_FILE is required for database TLS}
+      target: /run/vesta-db-ca.pem
+      read_only: true
+      bind:
+        create_host_path: false
+
+services:
+  postgres:
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_min_protocol_version=TLSv1.3
+      - -c
+      - ssl_groups=X25519MLKEM768
+      - -c
+      - ssl_cert_file=/run/vesta-db-tls/fullchain.pem
+      - -c
+      - ssl_key_file=/run/vesta-db-tls/privkey.pem
+      - -c
+      - hba_file=/run/vesta-db-pg_hba.conf
+    volumes:
+      - type: bind
+        source: ${VESTA_DB_TLS_DIR:?VESTA_DB_TLS_DIR is required for database TLS}
+        target: /run/vesta-db-tls
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ./postgres/pg_hba.tls.conf
+        target: /run/vesta-db-pg_hba.conf
+        read_only: true
+        bind:
+          create_host_path: false
+  backend:
+    <<: *vesta-db-client
+  frontend:
+    <<: *vesta-db-client
