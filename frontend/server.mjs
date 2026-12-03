@@ -1,11 +1,32 @@
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs'
-import { createServer } from 'node:http'
+import { createServer as createHttpServer } from 'node:http'
+import { createServer as createHttpsServer } from 'node:https'
 import { extname, join, normalize, resolve } from 'node:path'
 import { Readable } from 'node:stream'
 import serverEntry from './dist/server/server.js'
 
 const HOST = process.env.HOST || '0.0.0.0'
 const PORT = Number(process.env.PORT || 3000)
+const TLS_CERT_FILE = process.env.VESTA_TLS_CERT_FILE
+const TLS_KEY_FILE = process.env.VESTA_TLS_KEY_FILE
+const DIRECT_TLS = TLS_CERT_FILE !== undefined || TLS_KEY_FILE !== undefined
+let tlsOptions
+if (DIRECT_TLS) {
+  if (!TLS_CERT_FILE || !TLS_KEY_FILE) {
+    throw new Error('Set both VESTA_TLS_CERT_FILE and VESTA_TLS_KEY_FILE to enable HTTPS.')
+  }
+  if (URL.parse(process.env.BETTER_AUTH_URL || '')?.protocol !== 'https:') {
+    throw new Error('Direct HTTPS requires an https:// BETTER_AUTH_URL.')
+  }
+  tlsOptions = {
+    cert: readFileSync(TLS_CERT_FILE),
+    key: readFileSync(TLS_KEY_FILE),
+    minVersion: 'TLSv1.2',
+    // Separate OpenSSL group tiers prefer hybrid even when it needs a retry
+    // within the TLS handshake. Classical clients negotiate normally.
+    ecdhCurve: 'X25519MLKEM768/X25519:P-256:P-384:P-521',
+  }
+}
 const CLIENT_DIR = resolve(process.cwd(), 'dist/client')
 const APP_VERSION = (() => {
   const fromEnv = process.env.APP_VERSION?.trim().replace(/^v/, '')
@@ -110,14 +131,14 @@ function tryServeStatic(req, res, pathname, protocol) {
   return true
 }
 
-const server = createServer(async (req, res) => {
+async function handleRequest(req, res) {
   try {
-    const protocol =
+    const protocol = DIRECT_TLS ? 'https' :
       (req.headers['x-forwarded-proto'] &&
         String(req.headers['x-forwarded-proto']).split(',')[0].trim()) ||
       'http'
     const host =
-      (req.headers['x-forwarded-host'] &&
+      (!DIRECT_TLS && req.headers['x-forwarded-host'] &&
         String(req.headers['x-forwarded-host']).split(',')[0].trim()) ||
       req.headers.host ||
       `localhost:${PORT}`
@@ -134,6 +155,17 @@ const server = createServer(async (req, res) => {
         for (const v of value) headers.append(key, v)
       } else {
         headers.set(key, value)
+      }
+    }
+    if (DIRECT_TLS) {
+      // This listener is the ingress. Downstream handlers get the connected
+      // peer's address instead of client-supplied forwarding information.
+      for (const name of ['forwarded', 'x-forwarded-host', 'x-forwarded-port',
+        'x-forwarded-proto', 'x-forwarded-for', 'x-real-ip']) {
+        headers.delete(name)
+      }
+      if (req.socket.remoteAddress) {
+        headers.set('x-forwarded-for', req.socket.remoteAddress)
       }
     }
 
@@ -189,10 +221,13 @@ const server = createServer(async (req, res) => {
     }
     res.end('Internal Server Error')
   }
-})
+}
 
+const server = tlsOptions
+  ? createHttpsServer(tlsOptions, handleRequest)
+  : createHttpServer(handleRequest)
 server.listen(PORT, HOST, () => {
   console.log(
-    `Vesta frontend v${APP_VERSION} listening on http://${HOST}:${PORT}`,
+    `Vesta frontend v${APP_VERSION} listening on ${DIRECT_TLS ? 'https' : 'http'}://${HOST}:${PORT}`,
   )
 })

@@ -90,6 +90,38 @@ docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d
 ```
 
+### HTTPS diretto con scambio chiavi ibrido
+
+Il frontend può terminare HTTPS direttamente con Node.js 24.5+ e OpenSSL 3.5+.
+In TLS 1.3 preferisce `X25519MLKEM768`. I client classici possono usare gli
+altri gruppi supportati, anche su TLS 1.2. L'autenticazione usa la normale
+catena X.509, con verifica del nome da parte del client.
+
+Imposta `BETTER_AUTH_URL` e `CORS_ORIGIN` sull'origine pubblica HTTPS, inclusa
+l'eventuale porta non standard. Imposta `VESTA_TLS_DIR` sulla directory che
+contiene `fullchain.pem` e `privkey.pem`, leggibili dall'utente del container
+(UID 1000). Il certificato deve coprire il nome dell'origine pubblica. Il mount
+è in sola lettura. Per una CA privata, aggiungi il PEM della CA alla directory,
+imposta `VESTA_TLS_HEALTH_CA_FILE` sul relativo percorso nel container sotto
+`/run/vesta-tls/` e configura la fiducia nella CA anche sui client.
+
+```bash
+docker compose -f docker-compose.prod.yml -f docker-compose.tls.yml up -d
+```
+
+Usa immagini frontend che includono questa funzionalità. Per compilare in
+locale, usa `docker-compose.yml` come primo file e aggiungi `--build` a
+`up -d`. Per `pnpm start` senza container, imposta `VESTA_TLS_CERT_FILE` e
+`VESTA_TLS_KEY_FILE` sui percorsi PEM. Riavvia il frontend dopo il rinnovo del
+certificato. La porta del frontend serve HTTPS quando l'opzione è attiva.
+
+Mantieni la configurazione Compose abituale se un reverse proxy esterno
+termina TLS. In quel caso il gruppo negoziato dipende dal proxy. La modalità
+HTTPS diretta usa l'indirizzo del peer connesso per l'inoltro al backend.
+Abilita `VESTA_TRUST_PROXY_HEADERS` solo se il backend è raggiungibile
+esclusivamente dal frontend fidato. I collegamenti interni al backend e a
+PostgreSQL seguono la configurazione esistente.
+
 ## Release automatiche tramite tag (`vX.Y.Z`)
 
 Non è necessario aprire PR per il bump della versione: `Cargo.toml` e `package.json` mantengono `0.0.0-dev` e la versione dell'app (esposta su UI, log di avvio, `/api/health` e metadati OCI delle immagini Docker) viene derivata automaticamente dal tag Git spinto:
@@ -180,6 +212,12 @@ Apri [http://localhost:3000](http://localhost:3000) per accedere al vault.
   ```
 
   L'utente PostgreSQL deve poter creare database. Il runner accetta solo loopback, crea database separati per auth, vault e test Rust (con uno schema per caso), usa chiavi effimere e rimuove i database creati a fine prova. Non puntarlo al database di produzione. Per eseguire solo le prove browser, usa `pnpm test:e2e` con la stessa variabile; genera comunque un nuovo build SSR.
+
+  Per ripetere le prove browser su HTTPS, imposta anche `VESTA_TEST_TLS_DIR`
+  sulla directory di fixture con `ca.pem`, `fullchain.pem` e `privkey.pem`.
+  Usa un certificato di test con SAN IP `127.0.0.1` e configura Chromium per
+  fidarsi della CA nell'ambiente di test. Il runner configura la stessa CA
+  per i client Node.js.
 
 La CI esegue typecheck e stack completo sulle PR e su `main`. Le prove browser coprono le lingue della pagina di accesso anche a freddo, la registrazione locale, il caricamento del vault tramite sessione e proxy reali, la persistenza di una credenziale sintetica e l'isolamento tra utenti. Non contattano un IdP esterno.
 

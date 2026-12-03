@@ -44,7 +44,9 @@ async function stopServer(server: ChildProcess): Promise<void> {
 
 test('cold-start: concurrent /login requests each render in their own locale', async () => {
   const port = await localPort()
-  const base = `http://127.0.0.1:${port}`
+  const baseUrl = new URL(process.env.BETTER_AUTH_URL || 'http://127.0.0.1')
+  baseUrl.port = String(port)
+  const base = baseUrl.origin
 
   const server = spawn('node', ['server.mjs'], {
     cwd: process.cwd(),

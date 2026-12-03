@@ -1,0 +1,15 @@
+services:
+  frontend:
+    healthcheck:
+      test: ["CMD", "node", "healthcheck.mjs"]
+    environment:
+      VESTA_TLS_CERT_FILE: /run/vesta-tls/fullchain.pem
+      VESTA_TLS_KEY_FILE: /run/vesta-tls/privkey.pem
+      VESTA_TLS_HEALTH_CA_FILE: ${VESTA_TLS_HEALTH_CA_FILE:-}
+    volumes:
+      - type: bind
+        source: ${VESTA_TLS_DIR:?VESTA_TLS_DIR is required for direct HTTPS}
+        target: /run/vesta-tls
+        read_only: true
+        bind:
+          create_host_path: false

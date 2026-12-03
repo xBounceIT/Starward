@@ -1,11 +1,11 @@
 import { defineConfig } from '@playwright/test'
 
-const frontendPort = process.env.VESTA_E2E_FRONTEND_PORT
+const frontend = process.env.BETTER_AUTH_URL
 const backendPort = process.env.VESTA_E2E_BACKEND_PORT
-if (!frontendPort || !backendPort) {
+if (!frontend || !backendPort) {
   throw new Error('Run pnpm test:e2e or pnpm test:stack to provision the isolated test stack.')
 }
-const frontend = `http://127.0.0.1:${frontendPort}`
+const frontendPort = new URL(frontend).port
 const backend = `http://127.0.0.1:${backendPort}`
 
 export default defineConfig({

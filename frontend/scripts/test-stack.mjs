@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import pg from 'pg'
 import { localPort } from './test-support.mjs'
@@ -9,6 +10,7 @@ const manifest = fileURLToPath(new URL('../../backend/Cargo.toml', import.meta.u
 const args = process.argv.slice(2)
 const withBackend = args[0] === '--with-backend'
 if (withBackend) args.shift()
+const tlsDir = process.env.VESTA_TEST_TLS_DIR
 
 const rawUrl = process.env.VESTA_TEST_POSTGRES_URL
 if (!rawUrl) throw new Error('Set VESTA_TEST_POSTGRES_URL to a disposable local PostgreSQL server with database creation privileges.')
@@ -66,7 +68,15 @@ try {
   do { backendPort = await localPort() } while (backendPort === frontendPort)
   const env = { ...process.env }
   for (const name of Object.keys(env)) {
-    if (/^(SSO_OIDC_|GOOGLE_CLIENT_|GITHUB_CLIENT_|MICROSOFT_)/.test(name)) delete env[name]
+    if (/^(SSO_OIDC_|GOOGLE_CLIENT_|GITHUB_CLIENT_|MICROSOFT_|VESTA_TLS_)/.test(name)) delete env[name]
+  }
+  if (tlsDir) {
+    const caFile = resolve(tlsDir, 'ca.pem')
+    Object.assign(env, {
+      VESTA_TLS_CERT_FILE: resolve(tlsDir, 'fullchain.pem'),
+      VESTA_TLS_KEY_FILE: resolve(tlsDir, 'privkey.pem'),
+      NODE_EXTRA_CA_CERTS: caFile,
+    })
   }
   Object.assign(env, {
     NODE_ENV: 'production',
@@ -75,9 +85,8 @@ try {
     ADMIN_EMAILS: '',
     DATABASE_URL: database,
     AUTH_DATABASE_URL: authDatabase,
-    BETTER_AUTH_URL: `http://127.0.0.1:${frontendPort}`,
+    BETTER_AUTH_URL: `${tlsDir ? 'https' : 'http'}://127.0.0.1:${frontendPort}`,
     RUST_BACKEND_URL: `http://127.0.0.1:${backendPort}`,
-    VESTA_E2E_FRONTEND_PORT: String(frontendPort),
     VESTA_E2E_BACKEND_PORT: String(backendPort),
     BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
     VESTA_AUTH_SECRET: randomBytes(32).toString('hex'),

@@ -26,7 +26,7 @@ WORKDIR /app
 # node:24-alpine's node user is UID/GID 1000; linked copies can use the
 # numeric IDs without reading the base stage filesystem.
 COPY --link --from=production-dependencies --chown=1000:1000 /app/node_modules ./node_modules
-COPY --link --chown=1000:1000 server.mjs ./server.mjs
+COPY --link --chown=1000:1000 server.mjs healthcheck.mjs ./
 COPY --link --from=builder --chown=1000:1000 /app/package.json ./package.json
 COPY --link --from=builder --chown=1000:1000 /app/dist ./dist
 
@@ -45,6 +45,6 @@ USER node
 EXPOSE 3000
 
 HEALTHCHECK --interval=10s --timeout=5s --start-period=15s --retries=5 \
-    CMD node -e "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+    CMD ["node", "healthcheck.mjs"]
 
 CMD ["node", "server.mjs"]
